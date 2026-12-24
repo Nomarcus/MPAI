@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title id="title">Från några namn till en släkthistoria</title>
+<desc id="desc">En berättelse med fiktiva namn visar hur AI kan underlätta släktforskning. Det verkliga resultatet är åtta kartlagda generationer, belagda släktled till 1700-talet och forskningsspår mot 1600-talet.</desc>
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f8f3e8"/><stop offset="1" stop-color="#eae1d1"/></linearGradient>
+ <g id="portrait"><circle cx="0" cy="-13" r="13" fill="#806b50"/><path d="M-25 29Q-22 4 0 4Q22 4 25 29Z" fill="#806b50"/></g>
+ <g id="treeNode"><circle r="10" fill="#1a5c34"/></g>
+ <g id="leaf"><path d="M0 0Q-13-15-22-9Q-14 3 0 0M0 0Q9-16 21-10Q13 3 0 0" fill="#8da888"/></g>
+</defs>
+<rect width="1200" height="680" fill="#e7dfd1"/>
+<rect x="30" y="30" width="1140" height="620" rx="20" fill="#f7f2e7" stroke="#cec6b7"/>
+<g font-family="Arial, Helvetica, sans-serif">
+ <text x="74" y="80" fill="#1a5c34" font-weight="700" font-size="16" letter-spacing="3">MPAI / REFERENSCASE · AI + SLÄKTFORSKNING</text>
+ <text x="74" y="133" font-family="Georgia, serif" font-weight="700" font-size="41" fill="#141009">Några namn. Flera hundra års historia.</text>
+ <text x="74" y="169" font-size="19" fill="#3b3630">Med hjälp av AI förvandlade jag några få uppgifter till en källbaserad släktkarta.</text>
+ <rect x="74" y="188" width="1052" height="25" rx="12" fill="#e9e1d3"/>
+ <text x="89" y="205" font-size="12" letter-spacing="1.4" font-weight="700" fill="#6c5a45">ILLUSTRATIV BERÄTTELSE · NAMN OCH PORTRÄTT ÄR PÅHITTADE</text>
+
+ <!-- Tre sammanhängande berättelsesteg -->
+ <g>
+  <rect x="74" y="229" width="332" height="257" rx="12" fill="url(#paper)" stroke="#d3c8b7"/>
+  <rect x="434" y="229" width="332" height="257" rx="12" fill="url(#paper)" stroke="#d3c8b7"/>
+  <rect x="794" y="229" width="332" height="257" rx="12" fill="url(#paper)" stroke="#d3c8b7"/>
+  <path d="M411 353h17m-6-6 6 6-6 6M771 353h17m-6-6 6 6-6 6" fill="none" stroke="#1a5c34" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ <!-- Kort 1: familjens minnen, illustrerade porträtt -->
+ <g transform="translate(74 229)">
+  <text x="20" y="29" font-size="13" font-weight="700" fill="#1a5c34" letter-spacing="1.4">01 / FRÅGAN</text>
+  <g transform="translate(80 97) rotate(-5)">
+   <rect x="-38" y="-44" width="76" height="91" rx="4" fill="#fffdf7" stroke="#bfae93"/>
+   <rect x="-31" y="-36" width="62" height="63" rx="3" fill="#d9c9ae"/>
+   <use href="#portrait" transform="translate(0 -3)"/>
+   <text x="0" y="40" font-size="11" text-anchor="middle" fill="#3b3630" font-weight="700">Elsa Lind</text>
+  </g>
+  <g transform="translate(167 94) rotate(4)">
+   <rect x="-38" y="-44" width="76" height="91" rx="4" fill="#fffdf7" stroke="#bfae93"/>
+   <rect x="-31" y="-36" width="62" height="63" rx="3" fill="#d9c9ae"/>
+   <use href="#portrait" transform="translate(0 -3)"/>
+   <text x="0" y="40" font-size="11" text-anchor="middle" fill="#3b3630" font-weight="700">Oskar Lind</text>
+  </g>
+  <path d="M231 63h64v55h-64zM238 74h49m-49 10h39m-39 10h43m-43 10h26" fill="#fffdf7" stroke="#bfae93" stroke-width="1.5"/>
+  <text x="20" y="173" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#141009">Var började vår historia?</text>
+  <text x="20" y="202" font-size="16" fill="#3b3630">Utgångspunkt: uppgifter om</text>
+  <text x="20" y="224" font-size="16" fill="#3b3630">en eller två generationer.</text>
+ </g>
+ <!-- Kort 2: kyrkbok och AI-stött källtolkning -->
+ <g transform="translate(434 229)">
+  <text x="20" y="29" font-size="13" font-weight="700" fill="#1a5c34" letter-spacing="1.4">02 / SÖKANDET</text>
+  <g transform="translate(26 49)">
+   <path d="M0 8Q62-4 139 12Q216-4 278 8V101Q216 88 139 104Q62 88 0 101Z" fill="#8c7355"/>
+   <path d="M6 2Q70-6 139 14V98Q70 79 6 92Z" fill="#f7f0dc" stroke="#c2ad88"/>
+   <path d="M139 14Q208-6 272 2V92Q208 79 139 98Z" fill="#f7f0dc" stroke="#c2ad88"/>
+   <g stroke="#cbb994" stroke-width="1.15"><path d="M18 34l105 8M18 47l105 8M18 60l105 8M18 73l105 8M154 42l106-8M154 55l106-8M154 68l106-8M154 81l106-8"/></g>
+   <text x="20" y="28" font-size="12" font-family="Georgia, serif" font-style="italic" fill="#5f503a">Karin Persdotter</text>
+   <text x="153" y="28" font-size="12" font-family="Georgia, serif" font-style="italic" fill="#5f503a">Johan Andersson</text>
+   <circle cx="225" cy="69" r="24" fill="#f7f2e7" fill-opacity=".72" stroke="#1a5c34" stroke-width="3"/><path d="M242 88l17 17" stroke="#1a5c34" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="20" y="173" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#141009">Spåren blir tydligare.</text>
+  <text x="20" y="202" font-size="16" fill="#3b3630">AI hjälper till att hitta, läsa</text>
+  <text x="20" y="224" font-size="16" fill="#3b3630">och jämföra historiska källor.</text>
+ </g>
+ <!-- Kort 3: ett anonymt växande träd -->
+ <g transform="translate(794 229)">
+  <text x="20" y="29" font-size="13" font-weight="700" fill="#1a5c34" letter-spacing="1.4">03 / UPPTÄCKTEN</text>
+  <g transform="translate(0 8) scale(1 .86)" stroke="#1a5c34" stroke-width="2.2" fill="none" stroke-linecap="round">
+   <path d="M48 104h35V75h36M83 104v31h36M139 75h34V56h35M173 75v36h35M139 135h34v-10h35M173 135v18h35"/>
+   <path d="M228 56h45M228 111h45M228 125h45M228 153h45" stroke-dasharray="4 5"/>
+  </g>
+  <g transform="translate(0 8) scale(1 .86)" fill="#1a5c34"><circle cx="48" cy="104" r="11"/><circle cx="129" cy="75" r="10"/><circle cx="129" cy="135" r="10"/><circle cx="218" cy="56" r="9"/><circle cx="218" cy="111" r="9"/><circle cx="218" cy="125" r="9"/><circle cx="218" cy="153" r="9"/></g>
+  <text x="249" y="50" font-size="12" fill="#3b3630">Äldre led</text>
+  <text x="20" y="173" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#141009">Släkthistorien tar form.</text>
+  <text x="20" y="202" font-size="16" fill="#3b3630">Nya generationer, livsöden</text>
+  <text x="20" y="224" font-size="16" fill="#3b3630">och platser att utforska.</text>
+ </g>
+
+ <!-- Verkligt, belagt resultat separat från berättelsen -->
+ <text x="74" y="512" font-size="13" font-weight="700" letter-spacing="1.8" fill="#1a5c34">DET VERKLIGA RESULTATET</text>
+ <rect x="74" y="525" width="332" height="93" rx="10" fill="#e1eadc" stroke="#c0d0b9"/>
+ <rect x="434" y="525" width="332" height="93" rx="10" fill="#e1eadc" stroke="#c0d0b9"/>
+ <rect x="794" y="525" width="332" height="93" rx="10" fill="#f3ecdf" stroke="#8a7965" stroke-width="1.5" stroke-dasharray="6 5"/>
+ <g font-family="Georgia, serif" font-weight="700" font-size="34" fill="#1a5c34">
+  <text x="94" y="566">8 generationer</text>
+  <text x="454" y="566">1700-talet</text>
+ </g>
+ <text x="814" y="566" font-family="Georgia, serif" font-weight="700" font-size="34" fill="#5f503a">1600-talet</text>
+ <g font-size="15" fill="#3b3630">
+  <text x="94" y="594">Kartlagda med källstöd</text>
+  <text x="454" y="594">Belagda släktled</text>
+  <text x="814" y="594">Spår att undersöka vidare</text>
+ </g>
+ <text x="74" y="639" font-size="12" fill="#61584e">Källkritik är avgörande. Äldre släktled måste beläggas med originalkällor.</text>
+ <text x="1126" y="639" font-family="Georgia, serif" font-weight="700" font-size="17" text-anchor="end" fill="#1a5c34">mpai.se</text>
+</g></svg>
