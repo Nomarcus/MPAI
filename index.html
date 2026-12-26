@@ -1033,6 +1033,58 @@ textarea { min-height:120px; resize:vertical; }
   .how-step { padding:12px 0 14px; }
 }
 
+/* MPAI Fokuslins: mobil, lokal pekinteraktion utan sensorer. */
+.focus-lens { display:none; }
+@media (max-width:768px) {
+  .focus-lens {
+    --lx:0px; --ly:0px; --gx:72%; --gy:50%; --lens-accent:#a9efb6;
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    gap:2px; align-items:center; position:relative; isolation:isolate; overflow:hidden;
+    width:100%; min-height:160px; margin:23px 0 0; padding:16px 14px 16px 18px;
+    text-align:left; font:inherit; color:#f3f5ec; background:#0b2117;
+    border:1px solid #305e45; border-radius:17px; box-shadow:0 12px 28px #142b1921;
+    cursor:pointer; touch-action:pan-y; -webkit-tap-highlight-color:transparent;
+  }
+  .focus-lens::before {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(ellipse at var(--gx) var(--gy),#40794c66,transparent 58%),
+      linear-gradient(110deg,#10291e,#071b12 70%);
+  }
+  .focus-lens::after {
+    content:""; position:absolute; inset:0; z-index:-1; opacity:.17; pointer-events:none;
+    background-image:linear-gradient(90deg, #a9efb620 1px, transparent 1px),linear-gradient(#a9efb620 1px, transparent 1px);
+    background-size:20px 20px; mask-image:linear-gradient(90deg,transparent 20%,black 100%);
+  }
+  .focus-lens:focus-visible { outline:3px solid #1a5c34; outline-offset:3px; }
+  .focus-lens-copy { display:flex; flex-direction:column; gap:7px; position:relative; z-index:1; min-width:0; }
+  .focus-lens-kicker { display:flex; align-items:center; gap:7px; color:#c4e3c9; font-size:.62rem; font-weight:700; letter-spacing:.11em; text-transform:uppercase; line-height:1.4; }
+  .focus-lens-kicker::before { content:""; display:block; width:6px; height:6px; background:#a9efb6; box-shadow:0 0 10px #a9efb694; border-radius:50%; flex:none; }
+  .focus-lens-title { font-family:var(--font-h); font-weight:700; font-size:clamp(1.05rem,4.6vw,1.55rem); line-height:1.12; color:#f2f5ee; letter-spacing:-.02em; }
+  .focus-lens-steps { display:flex; gap:5px; align-items:center; margin-top:1px; }
+  .focus-lens-steps i { display:block; height:3px; width:22px; background:#6b93716b; border-radius:999px; transition:background .25s, width .25s; }
+  .focus-lens[data-step="0"] .focus-lens-steps i:nth-child(1),
+  .focus-lens[data-step="1"] .focus-lens-steps i:nth-child(2),
+  .focus-lens[data-step="2"] .focus-lens-steps i:nth-child(3) { width:32px; background:var(--lens-accent); }
+  .focus-lens-hint { color:#bcd2bf; font-size:.67rem; line-height:1.3; }
+  .focus-lens-graphic { display:block; width:100%; max-height:142px; overflow:visible; pointer-events:none; }
+  .focus-lens-optic { transform-box:view-box; transform-origin:50% 50%; transform:translate(var(--lx),var(--ly)); transition:transform .28s cubic-bezier(.15,.8,.25,1); }
+  .focus-lens.is-held .focus-lens-optic { transition:transform 55ms linear; }
+  .focus-lens-orbit { transform-box:view-box; transform-origin:50% 50%; animation:focus-orbit 22s linear infinite paused; }
+  .focus-lens.is-visible .focus-lens-orbit { animation-play-state:running; }
+  .focus-lens[data-step="1"] { --lens-accent:#d9e7a5; }
+  .focus-lens[data-step="2"] { --lens-accent:#a3f3d9; }
+  .focus-lens-core { fill:var(--lens-accent); transition:fill .3s; }
+  .focus-lens-node { fill:#517b61; transition:fill .25s; }
+  .focus-lens[data-step="0"] .focus-lens-node.n1,
+  .focus-lens[data-step="1"] .focus-lens-node.n2,
+  .focus-lens[data-step="2"] .focus-lens-node.n3 { fill:var(--lens-accent); }
+  @keyframes focus-orbit { to { transform:rotate(360deg); } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .focus-lens *, .focus-lens::before { animation:none !important; transition:none !important; }
+  .focus-lens-optic { transform:none !important; }
+}
+
 </style>
 
 <!-- ── JSON-LD STRUCTURED DATA ───────────────────────── -->
@@ -1268,6 +1320,48 @@ textarea { min-height:120px; resize:vertical; }
         <p class="hero-quick hero-trust">20 minuter · Kostnadsfritt · Utan förbindelse</p>
       </div>
     </div>
+
+    <button class="focus-lens" type="button" id="focusLens" data-step="0" aria-label="Interaktiv AI-lins. Steg 1 av 3: Ett verkligt problem. Tryck för nästa steg.">
+      <span class="focus-lens-copy">
+        <span class="focus-lens-kicker">MPAI · Fokus</span>
+        <span class="focus-lens-title" id="focusLensTitle" aria-live="polite">Ett verkligt<br>problem.</span>
+        <span class="focus-lens-steps" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="focus-lens-hint">Tryck eller dra i linsen</span>
+      </span>
+      <svg class="focus-lens-graphic" viewBox="0 0 160 148" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="focusHalo"><stop offset="0" stop-color="#bafdd0" stop-opacity=".24"/><stop offset="1" stop-color="#8fdfae" stop-opacity="0"/></radialGradient>
+          <radialGradient id="focusGlass" cx=".35" cy=".29" r=".72"><stop stop-color="#7bba91"/><stop offset=".35" stop-color="#295b43"/><stop offset=".79" stop-color="#142d22"/><stop offset="1" stop-color="#06160e"/></radialGradient>
+          <linearGradient id="focusMetal" x1="20" y1="0" x2="135" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#bdebc8"/><stop offset=".35" stop-color="#3e7357"/><stop offset=".7" stop-color="#abc8a4"/><stop offset="1" stop-color="#335640"/></linearGradient>
+          <radialGradient id="focusPupil"><stop stop-color="#eaffdc"/><stop offset=".37" stop-color="#b7f4a8"/><stop offset=".68" stop-color="#39885d"/><stop offset="1" stop-color="#0b2a1b"/></radialGradient>
+          <filter id="focusSoft"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <circle cx="80" cy="74" r="73" fill="url(#focusHalo)"/>
+        <circle cx="80" cy="74" r="67" stroke="#77a98a" opacity=".27" stroke-width=".7"/>
+        <circle cx="80" cy="74" r="60" stroke="#c1dfbc" opacity=".18" stroke-width="1" stroke-dasharray="1 5"/>
+        <g class="focus-lens-orbit">
+          <circle cx="80" cy="74" r="63" stroke="#91be9b" stroke-width="1.2" stroke-dasharray="52 344" stroke-linecap="round" opacity=".8"/>
+          <circle cx="80" cy="74" r="56" stroke="#7ea990" stroke-width=".8" stroke-dasharray="45 307" stroke-linecap="round" transform="rotate(180 80 74)" opacity=".55"/>
+          <circle cx="80" cy="11" r="3" class="focus-lens-node n1"/>
+          <circle cx="135" cy="106" r="3" class="focus-lens-node n2"/>
+          <circle cx="25" cy="106" r="3" class="focus-lens-node n3"/>
+        </g>
+        <path d="M72 3h16M72 145h16M9 67v14m142-14v14" stroke="#7db48a" stroke-width=".8" opacity=".48"/>
+        <circle cx="80" cy="74" r="49" fill="#122d20" stroke="url(#focusMetal)" stroke-width="1.3"/>
+        <circle cx="80" cy="74" r="45" fill="url(#focusGlass)" stroke="#6b9476" stroke-width=".6"/>
+        <g class="focus-lens-optic">
+          <circle cx="80" cy="74" r="32" fill="#112d20" stroke="#9aceab" stroke-opacity=".35" stroke-width=".8"/>
+          <circle cx="80" cy="74" r="27" stroke="#a9efb6" stroke-opacity=".46" stroke-width="3" stroke-dasharray="1.2 4.5"/>
+          <circle cx="80" cy="74" r="20" fill="url(#focusPupil)" opacity=".6" filter="url(#focusSoft)"/>
+          <circle cx="80" cy="74" r="17" fill="#09261a" stroke="#86c397" stroke-width="1.2"/>
+          <circle cx="80" cy="74" r="10" class="focus-lens-core"/>
+          <circle cx="80" cy="74" r="5.6" fill="#0b2416"/>
+          <circle cx="76.5" cy="70.5" r="2" fill="#f3ffe5" opacity=".9"/>
+          <path d="M80 47v5m0 44v5M53 74h5m44 0h5" stroke="#bfe4c3" stroke-opacity=".65" stroke-width=".8"/>
+        </g>
+        <path d="M48 49C63 33 104 31 117 54" stroke="#d2ffe3" stroke-width="1.6" opacity=".25" stroke-linecap="round"/>
+      </svg>
+    </button>
   </div>
   <a class="scroll-hint" id="scrollHint" href="#om-mig" aria-label="Scrolla ned till om mig">
     <span class="wheel"><i></i></span>
@@ -1704,6 +1798,63 @@ const FINE_POINTER = window.matchMedia('(pointer: fine)').matches;
     });
   }
   t.innerHTML = h;
+})();
+
+
+/* Fokuslins: endast pekposition inom komponenten, ingen kamera/lagring/nätverk. */
+(()=>{
+  const lens=document.getElementById('focusLens');
+  const label=document.getElementById('focusLensTitle');
+  if(!lens||!label) return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const steps=[
+    {html:'Ett verkligt<br>problem.',text:'Ett verkligt problem.'},
+    {html:'En konkret<br>idé.',text:'En konkret idé.'},
+    {html:'En fungerande<br>lösning.',text:'En fungerande lösning.'}
+  ];
+  let step=0;
+  let down=null;
+  let moved=false;
+  function track(e){
+    if(reduce.matches) return;
+    const r=lens.getBoundingClientRect();
+    const nx=Math.max(-1,Math.min(1,2*(e.clientX-r.left)/r.width-1));
+    const ny=Math.max(-1,Math.min(1,2*(e.clientY-r.top)/r.height-1));
+    lens.style.setProperty('--lx',(nx*10).toFixed(1)+'px');
+    lens.style.setProperty('--ly',(ny*9).toFixed(1)+'px');
+    lens.style.setProperty('--gx',(50+nx*45)+'%');
+    lens.style.setProperty('--gy',(50+ny*45)+'%');
+  }
+  function reset(){
+    lens.classList.remove('is-held');
+    for(const p of ['--lx','--ly','--gx','--gy']) lens.style.removeProperty(p);
+    down=null;
+  }
+  lens.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || (e.pointerType==='mouse'&&e.button!==0))return;
+    down={x:e.clientX,y:e.clientY};moved=false;
+    lens.classList.add('is-held');track(e);
+  },{passive:true});
+  lens.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'||down)track(e);
+    if(down && Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)moved=true;
+  },{passive:true});
+  lens.addEventListener('pointerup',reset,{passive:true});
+  lens.addEventListener('pointercancel',()=>{moved=true;reset();},{passive:true});
+  lens.addEventListener('pointerleave',reset,{passive:true});
+  lens.addEventListener('click',e=>{
+    if(e.detail!==0&&moved){moved=false;return;}
+    step=(step+1)%steps.length;
+    lens.dataset.step=step;
+    label.innerHTML=steps[step].html;
+    lens.setAttribute('aria-label','Interaktiv AI-lins. Steg '+(step+1)+' av 3: '+steps[step].text+' Tryck för nästa steg.');
+  });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(entries=>entries.forEach(e=>lens.classList.toggle('is-visible',e.isIntersecting)),{threshold:.12}).observe(lens);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){reset();lens.classList.remove('is-visible');}
+  });
 })();
 
 // ── CURSOR + GLOW (glow släpar mjukt efter pekaren)
