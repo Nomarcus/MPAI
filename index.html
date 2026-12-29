@@ -980,6 +980,8 @@ textarea { min-height:120px; resize:vertical; }
 .reveal { transition:opacity .35s var(--ease),transform .35s var(--ease); }
 .problem-section { padding:42px 0 52px; border-top:1px solid var(--line); background:var(--cream-2); scroll-margin-top:100px; }
 .problem-grid,.how-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:24px; }
+.problem-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (min-width:769px) and (max-width:1099px) { .problem-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .problem-card { padding:24px; border:1px solid var(--line-2); border-radius:12px; background:var(--cream); }
 .problem-card .problem-kicker { color:var(--green); font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .problem-card h3,.how-step h3 { font-family:var(--font-h); font-size:1.28rem; line-height:1.25; margin:9px 0 8px; }
@@ -1380,6 +1382,7 @@ textarea { min-height:120px; resize:vertical; }
       <article class="problem-card"><span class="problem-kicker">01 · Spara tid</span><h3>Mindre administration</h3><p>Få hjälp att strukturera underlag, sammanfatta möten och ta fram utkast till mejl, dokument eller rapporter.</p></article>
       <article class="problem-card"><span class="problem-kicker">02 · Förenkla arbetet</span><h3>Återkommande arbetsmoment</h3><p>Hitta tidskrävande rutiner och undersök hur de kan förenklas med AI, enkla verktyg eller automatisering.</p></article>
       <article class="problem-card"><span class="problem-kicker">03 · Lär er använda AI</span><h3>Utbildning för teamet</h3><p>Praktiska, anpassade övningar kring Copilot, ChatGPT och andra AI-verktyg i ert eget arbete.</p></article>
+      <article class="problem-card"><span class="problem-kicker">04 · Få mer gjort</span><h3>AI-agenter i vardagen</h3><p>Lär dig använda AI-agenter som Dot, Grok Bot och Manus för att planera, följa upp och få uppgifter utförda. Få ut mer av AI utan att automatisera allt.</p></article>
     </div>
     <div class="how-cta"><p>Har du en annan idé, som privatperson eller företag? Det går lika bra.</p><a class="btn btn-outline" href="#" onclick="openModal('forsta-samtal'); return false;">Berätta vad du vill lösa →</a></div>
   </div>
