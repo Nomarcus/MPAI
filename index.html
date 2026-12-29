@@ -478,6 +478,7 @@ h2 em { font-style:italic; font-weight:400; color:var(--green); }
   height:30px; width:auto; display:block;
   object-fit:contain;
 }
+.tool-item.grok svg { height:26px; width:auto; display:block; color:var(--ink-2); }
 .tool-item.chatgpt img {
   height:26px;
 }
@@ -913,7 +914,7 @@ textarea { min-height:120px; resize:vertical; }
   .tools-inner{gap:14px; padding:0 20px}
   .tools-logos{gap:14px 20px}
   .tool-item img{height:24px}
-  .tool-item.chatgpt img, .tool-item.claude img, .tool-item.gemini img{height:22px}
+  .tool-item.chatgpt img, .tool-item.claude img, .tool-item.gemini img, .tool-item.grok svg{height:22px}
   .service-row{padding:22px 0; gap:10px}
   .service-row:hover{margin:0; padding-left:0; padding-right:0}
   .srow-title{font-size:1.3rem}
@@ -1107,6 +1108,9 @@ textarea { min-height:120px; resize:vertical; }
     "Generativ AI",
     "Copilot 365",
     "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Grok",
     "AI-policy",
     "AI-governance",
     "Machine Learning",
@@ -1133,6 +1137,9 @@ textarea { min-height:120px; resize:vertical; }
     "Generativ AI",
     "Copilot 365",
     "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Grok",
     "Machine Learning",
     "Reinforcement Learning",
     "AI-policy",
@@ -1221,18 +1228,7 @@ textarea { min-height:120px; resize:vertical; }
   "serviceType": "AI-utbildning",
   "provider": { "@id": "https://mpai.se/#organization" },
   "areaServed": { "@type": "Country", "name": "Sverige" },
-  "description": "Praktisk genomgång av Copilot 365 och ChatGPT med fokus på hur verktygen faktiskt används i er vardag. Konkreta exempel, bättre prompts, digitalt eller på plats.",
-  "offers": {
-    "@type": "Offer",
-    "price": "9900",
-    "priceCurrency": "SEK",
-    "priceSpecification": {
-      "@type": "PriceSpecification",
-      "price": "9900",
-      "priceCurrency": "SEK",
-      "valueAddedTaxIncluded": false
-    }
-  }
+  "description": "Praktisk genomgång av Copilot 365, ChatGPT, Claude, Gemini eller Grok med fokus på hur verktygen faktiskt används i er vardag. Konkreta exempel, bättre prompts, digitalt eller på plats."
 }
 </script>
 
@@ -1436,6 +1432,13 @@ textarea { min-height:120px; resize:vertical; }
         <img src="logo-gemini.png" alt="Google Gemini" loading="lazy" onerror="this.style.display='none'"/>
         <span>Gemini</span>
       </div>
+      <div class="tool-item grok">
+        <svg viewBox="0 0 34 33" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
+          <path d="M13.2371 21.0407L24.3186 12.8506C24.8619 12.4491 25.6384 12.6057 25.8973 13.2294C27.2597 16.5185 26.651 20.4712 23.9403 23.1851C21.2297 25.8989 17.4581 26.4941 14.0108 25.1386L10.2449 26.8843C15.6463 30.5806 22.2053 29.6665 26.304 25.5601C29.5551 22.3051 30.562 17.8683 29.6205 13.8673L29.629 13.8758C28.2637 7.99809 29.9647 5.64871 33.449 0.844576C33.5314 0.730667 33.6139 0.616757 33.6964 0.5L29.1113 5.09055V5.07631L13.2343 21.0436"/>
+          <path d="M10.9503 23.0313C7.07343 19.3235 7.74185 13.5853 11.0498 10.2763C13.4959 7.82722 17.5036 6.82767 21.0021 8.2971L24.7595 6.55998C24.0826 6.07017 23.215 5.54334 22.2195 5.17313C17.7198 3.31926 12.3326 4.24192 8.67479 7.90126C5.15635 11.4239 4.0499 16.8403 5.94992 21.4622C7.36924 24.9165 5.04257 27.3598 2.69884 29.826C1.86829 30.7002 1.0349 31.5745 0.36364 32.5L10.9474 23.0341"/>
+        </svg>
+        <span>Grok</span>
+      </div>
     </div>
   </div>
 </div>
@@ -1452,7 +1455,6 @@ textarea { min-height:120px; resize:vertical; }
         <div class="srow-num">01</div>
         <div>
           <div class="srow-title">Lös ett problem med AI</div>
-          <span class="srow-price">Pris efter omfattning</span>
         </div>
         <div>
           <div class="srow-desc">För dig som har en idé, ett återkommande arbetsmoment eller ett problem som du vill lösa med AI. Vi tittar på behovet och tar fram en praktisk väg framåt.</div>
@@ -1466,10 +1468,9 @@ textarea { min-height:120px; resize:vertical; }
         <div class="srow-num">02</div>
         <div>
           <div class="srow-title">AI-utbildning i praktiken</div>
-          <span class="srow-price">Företag: halvdag från ca 9 900 kr</span>
         </div>
         <div>
-          <div class="srow-desc">Praktisk utbildning i Copilot, ChatGPT eller Claude, med exempel från ert eget arbete. Upplägget anpassas efter deltagarna.</div>
+          <div class="srow-desc">Praktisk utbildning i Copilot, ChatGPT, Claude, Gemini eller Grok, med exempel från ert eget arbete. Upplägget anpassas efter deltagarna.</div>
         </div>
         <div class="srow-cta">
           <a class="btn btn-outline" href="#" onclick="openModal('copilot'); return false;" data-magnetic>Kontakta →</a>
@@ -1480,7 +1481,7 @@ textarea { min-height:120px; resize:vertical; }
         <div class="srow-num">03</div>
         <div>
           <div class="srow-title">AI just nu</div>
-          <span class="srow-price">Pris på förfrågan · ca 60 min</span>
+          <span class="srow-price">Ca 60 min</span>
         </div>
         <div>
           <div class="srow-desc">En kort föreläsning om vad som händer inom AI just nu – anpassad för er organisation eller ert företag.</div>
@@ -1494,7 +1495,6 @@ textarea { min-height:120px; resize:vertical; }
         <div class="srow-num">04</div>
         <div>
           <div class="srow-title">Rådgivning &amp; AI-policy</div>
-          <span class="srow-price">Skräddarsytt · pris efter omfattning</span>
         </div>
         <div>
           <div class="srow-desc">Stöd i hur ni inför AI på ett tryggt sätt – riktlinjer, policy och nästa steg anpassat efter er.</div>
@@ -1504,7 +1504,7 @@ textarea { min-height:120px; resize:vertical; }
         </div>
       </div>
     </div>
-    <p class="price-note">Första samtalet är kostnadsfritt. Därefter får du ett förslag med omfattning, pris och moms innan du bestämmer dig.</p>
+    <p class="price-note">Vi börjar alltid med ett kostnadsfritt samtal. Därefter får du ett anpassat förslag med upplägg och pris innan du bestämmer dig.</p>
   </div>
 </section>
 
@@ -1705,7 +1705,7 @@ textarea { min-height:120px; resize:vertical; }
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal()">&times;</button>
     <h2>Hur kan jag hjälpa dig?</h2>
-    <p class="modal-sub">Berätta kort vad du behöver hjälp med. Du kan be om ett kostnadsfritt 20-minuters samtal eller en offert; jag återkommer med en tid eller ett förslag.</p>
+    <p class="modal-sub">Berätta kort vad du behöver hjälp med. Vi börjar med ett kostnadsfritt samtal på 20 minuter. Jag återkommer med en tid.</p>
     <form id="contactForm">
       <label for="f-foretag">Företag eller organisation (valfritt)</label>
       <input type="text" id="f-foretag" name="foretag" placeholder="Lämna tomt om du är privatperson" autocomplete="organization">
@@ -1718,12 +1718,12 @@ textarea { min-height:120px; resize:vertical; }
         <option value="">Välj om du vet redan – annars hoppa över</option>
         <option value="forsta-samtal">Kostnadsfritt första samtal (20 min)</option>
         <option value="problemlosning">Lösa ett problem med AI</option>
-        <option value="ai-intro-workshop">AI-introduktion för företag, halvdag – från ca 9 900 kr</option>
+        <option value="ai-intro-workshop">AI-introduktion för företag, halvdag</option>
         <option value="ai-ledning">AI-introduktion för er organisation</option>
         <option value="ai-workshop">AI workshop för team</option>
         <option value="ai-strategi">AI strategi / rådgivning</option>
         <option value="ai-just-nu">AI just nu</option>
-        <option value="copilot">Utbildning i Copilot 365 och ChatGPT</option>
+        <option value="copilot">Praktisk utbildning i AI-verktyg</option>
         <option value="annat">Annat / vet ej än</option>
       </select>
       <label for="f-meddelande">Vad vill du lösa?</label>
