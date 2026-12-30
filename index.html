@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- ================================================================
   MPAI – index.html  (editorial redesign, GitHub-kompatibel)
-  Formulär skickas direkt via FormSubmit (formsubmit.co) till
-  marcus.mpai@gmail.com – mailto: används endast som reservväg.
+  Kontaktformuläret använder Google Forms i MPAI:s Google-konto.
+  E-post och telefon finns kvar som alternativa kontaktvägar.
 ================================================================ -->
 <html lang="sv">
 <head>
@@ -1088,6 +1088,20 @@ textarea { min-height:120px; resize:vertical; }
   .focus-lens-optic { transform:none !important; }
 }
 
+
+/* Google Forms-kontakt: laddas bara när besökaren öppnar kontaktfönstret. */
+.modal-box.contact-modal-box {max-width:720px;padding:24px 24px 20px;}
+.contact-modal-box .modal-sub {margin-bottom:8px;}
+#contactEmbed {display:block;width:100%;height:790px;border:0;border-radius:12px;background:#eaf0ed;}
+.contact-alternative {font-size:.84rem;line-height:1.55;color:var(--muted);margin:8px 0 12px;}
+.contact-alternative a {color:var(--green);font-weight:600;overflow-wrap:anywhere;}
+.contact-topic {font-size:.84rem;color:var(--muted);margin:8px 0;}
+@media(max-width:600px){
+  #kontaktModal {padding:8px;}
+  .modal-box.contact-modal-box {padding:20px 10px 15px;max-height:calc(100dvh - 16px);border-radius:18px;}
+  .contact-modal-box h2,.contact-modal-box .modal-sub,.contact-alternative,.contact-topic,.contact-modal-box .form-privacy {margin-left:8px;margin-right:8px;}
+  #contactEmbed {height:870px;border-radius:8px;}
+}
 </style>
 
 <!-- ── JSON-LD STRUCTURED DATA ───────────────────────── -->
@@ -1679,7 +1693,7 @@ textarea { min-height:120px; resize:vertical; }
     <h2 id="privacy-title">Integritet och kundinformation</h2>
     <p>Den första kontakten ska kunna ske utan att du lämnar känsliga uppgifter. Beskriv gärna behovet övergripande, men skicka inte personuppgifter om andra, kunddata, lösenord eller företagshemligheter i kontaktformuläret eller snabbfrågan.</p>
     <p>Jag använder GoatCounter för aggregerad besöksstatistik, bland annat antal besök och vilken källa trafiken kommer från. Mätningen använder inga spårningscookies och innehållet i kontaktformulären skickas inte till statistiktjänsten. <a href="https://www.goatcounter.com/help/privacy" rel="noopener noreferrer" target="_blank">Mer om GoatCounters integritetsskydd.</a></p>
-    <p>Kontaktformulären använder FormSubmit för att förmedla uppgifterna till min e-post; informationen används för att svara på din förfrågan. Innan ett uppdrag startar kommer vi överens om vilka uppgifter och verktyg som får användas, utifrån ditt företags regler och behov. Du kan kontakta mig via <a href="mailto:marcus.mpai@gmail.com">marcus.mpai@gmail.com</a> om du har frågor om de uppgifter du lämnat.</p>
+    <p>Kontaktformuläret använder Google Forms. Uppgifterna sparas privat i MPAI:s Google-konto och jag får en e-postavisering när en ny förfrågan kommer in. Informationen används för att besvara din förfrågan. <a href="https://policies.google.com/privacy?hl=sv" rel="noopener noreferrer" target="_blank">Googles integritetspolicy.</a> Innan ett uppdrag startar kommer vi överens om vilka uppgifter och verktyg som får användas, utifrån ditt företags regler och behov. Du kan kontakta mig via <a href="mailto:marcus.mpai@gmail.com">marcus.mpai@gmail.com</a> om du har frågor om de uppgifter du lämnat.</p>
   </div>
 </section>
 
@@ -1691,7 +1705,7 @@ textarea { min-height:120px; resize:vertical; }
         <div class="f-brand">MPAI</div>
         <p class="f-desc">MPAI hjälper människor och företag att lösa verkliga problem med AI.</p>
         <p class="f-copy">Org.nr: 810926-2710 &nbsp;·&nbsp; © 2026 MPAI – Marcus Petersson</p>
-        <p class="f-copy" style="margin-top:6px;">Senast uppdaterad: <time datetime="2026-12-24">24 december 2026</time></p>
+        <p class="f-copy" style="margin-top:6px;">Senast uppdaterad: <time datetime="2026-12-30">30 december 2026</time></p>
       </div>
       <div class="f-right">
         <p style="font-weight:600;color:var(--ink-2);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;">Kontakt</p>
@@ -1708,47 +1722,16 @@ textarea { min-height:120px; resize:vertical; }
 </button>
 
 <!-- ── KONTAKTFORMULÄR ── -->
-<div id="kontaktModal" class="overlay" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal()">&times;</button>
-    <h2>Hur kan jag hjälpa dig?</h2>
-    <p class="modal-sub">Berätta kort vad du behöver hjälp med. Vi börjar med ett kostnadsfritt samtal på 20 minuter. Jag återkommer med en tid.</p>
-    <form id="contactForm">
-      <label for="f-foretag">Företag eller organisation (valfritt)</label>
-      <input type="text" id="f-foretag" name="foretag" placeholder="Lämna tomt om du är privatperson" autocomplete="organization">
-      <label for="f-namn">Namn</label>
-      <input type="text" id="f-namn" name="namn" placeholder="Ditt namn" autocomplete="name" required>
-      <label for="f-email">E-post</label>
-      <input type="email" id="f-email" name="email" placeholder="Din e-postadress" autocomplete="email" required>
-      <label for="amneSelect">Vad gäller det? <span style="color:var(--muted-2);font-weight:400;">(valfritt)</span></label>
-      <select name="amne" id="amneSelect">
-        <option value="">Välj om du vet redan – annars hoppa över</option>
-        <option value="forsta-samtal">Kostnadsfritt första samtal (20 min)</option>
-        <option value="problemlosning">Lösa ett problem med AI</option>
-        <option value="ai-intro-workshop">AI-introduktion för företag, halvdag</option>
-        <option value="ai-ledning">AI-introduktion för er organisation</option>
-        <option value="ai-workshop">AI workshop för team</option>
-        <option value="ai-strategi">AI strategi / rådgivning</option>
-        <option value="ai-just-nu">AI just nu</option>
-        <option value="copilot">Praktisk utbildning i AI-verktyg</option>
-        <option value="annat">Annat / vet ej än</option>
-      </select>
-      <label for="f-meddelande">Vad vill du lösa?</label>
-      <textarea id="f-meddelande" name="meddelande" placeholder="Beskriv problemet eller idén med egna ord." aria-describedby="formPrivacy"></textarea>
-      <p class="form-privacy" id="formPrivacy">Skicka inte känsliga personuppgifter, kunddata eller företagshemligheter. Uppgifterna förmedlas via FormSubmit till min e-post för att besvara förfrågan. <a href="#integritet" onclick="closeModal();">Så hanteras uppgifterna.</a></p>
-      <button class="submit" type="submit">Skicka förfrågan</button>
-      <p style="margin-top:12px;font-size:.82rem;color:var(--muted);text-align:center;">Jag återkommer normalt inom 24 timmar.</p>
-    </form>
-    <div class="form-success" id="formSuccess">
-      <h3>Tack – förfrågan är skickad!</h3>
-      <p>Den är på väg till mig nu.<br>Jag återkommer normalt inom 24 timmar.</p>
-      <p style="margin-top:18px;font-size:.82rem;color:var(--muted);">
-        Brådskande? Mejla
-        <a href="mailto:marcus.mpai@gmail.com" style="color:var(--green);font-weight:600;">marcus.mpai@gmail.com</a>
-        eller ring
-        <a href="tel:+46793562946" style="color:var(--green);font-weight:600;">079-356 29 46</a>.
-      </p>
-    </div>
+<div id="kontaktModal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="contactHeading">
+  <div class="modal-box contact-modal-box">
+    <button class="modal-close" onclick="closeModal()" aria-label="Stäng kontaktformulär">&times;</button>
+    <h2 id="contactHeading">Kontakta Marcus</h2>
+    <p class="modal-sub">20 minuter · Kostnadsfritt · Utan förbindelse</p>
+    <p id="contactTopic" class="contact-topic" hidden></p>
+    <p class="contact-alternative"><a id="openContactForm" href="https://docs.google.com/forms/d/e/1FAIpQLSdvHwBU0HuchvoK7PtbOy156b9KUsFYQ12SWfJTGJJL0e2ngQ/viewform?hl=sv" target="_blank" rel="noopener noreferrer">Öppna formuläret i ett eget fönster ↗</a></p>
+    <iframe id="contactEmbed" title="MPAI:s kontaktformulär" data-src="https://docs.google.com/forms/d/e/1FAIpQLSdvHwBU0HuchvoK7PtbOy156b9KUsFYQ12SWfJTGJJL0e2ngQ/viewform?embedded=true&hl=sv" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p class="form-privacy" id="formPrivacy">Skicka inte känsliga personuppgifter, kunddata eller företagshemligheter. Svaren sparas privat hos MPAI via Google Forms. <a href="#integritet" onclick="closeModal();">Så hanteras uppgifterna.</a></p>
+    <p class="contact-alternative">Vill du hellre mejla eller ringa? <a href="mailto:marcus.mpai@gmail.com">marcus.mpai@gmail.com</a> · <a href="tel:+46793562946">079-356 29 46</a></p>
   </div>
 </div>
 
@@ -1766,21 +1749,8 @@ textarea { min-height:120px; resize:vertical; }
     </div>
     <button class="chat-panel-close" onclick="toggleChat(false)" aria-label="Stäng">&times;</button>
   </div>
-  <form id="chatForm">
-    <label for="chat-email">Din e-post</label>
-    <input type="email" id="chat-email" name="email" placeholder="namn@foretag.se" autocomplete="email" required>
-    <label for="chat-meddelande">Din fråga</label>
-    <textarea id="chat-meddelande" name="meddelande" placeholder="Vad undrar du?" required></textarea>
-    <button class="submit" type="submit">Skicka</button>
-  </form>
-  <div class="chat-success" id="chatSuccess">
-    <h4>Skickat!</h4>
-    <p>Din fråga är på väg – jag svarar normalt inom 24 timmar.</p>
-    <p style="margin-top:12px;font-size:.78rem;color:var(--muted);">
-      Brådskande? Mejla
-      <a href="mailto:marcus.mpai@gmail.com" style="color:var(--green);font-weight:600;">marcus.mpai@gmail.com</a>.
-    </p>
-  </div>
+  <button class="submit" id="quickContact" type="button" onclick="toggleChat(false);openModal()">Öppna kontaktformuläret →</button>
+  <p class="contact-alternative" style="margin-top:12px;">Du kan också mejla <a href="mailto:marcus.mpai@gmail.com">marcus.mpai@gmail.com</a>.</p>
 </div>
 
 <script>
@@ -2069,9 +2039,12 @@ let lastFocused=null;
 function openModal(p){
   lastFocused=document.activeElement;
   document.getElementById('kontaktModal').classList.add('open');document.body.style.overflow='hidden';
-  const s=document.getElementById('amneSelect');if(s)s.value=p||'';
-  const first=document.getElementById('f-foretag');
-  if(first)first.focus();
+  const topics={'forsta-samtal':'Första samtalet','problemlosning':'Lösa ett problem med AI','copilot':'Praktisk AI-utbildning','ai-just-nu':'AI just nu','ai-strategi':'Rådgivning och AI-policy'};
+  const topic=document.getElementById('contactTopic');
+  topic.hidden=!topics[p]; topic.textContent=topics[p]?'Ditt val: '+topics[p]+'. Berätta gärna mer i formuläret.':'';
+  const frame=document.getElementById('contactEmbed');
+  if(!frame.getAttribute('src')) frame.setAttribute('src',frame.dataset.src);
+  document.getElementById('openContactForm').focus();
 }
 // Öppna offertformuläret direkt vid länk hit med #kontakt (t.ex. från demo-sidan)
 if (location.hash === '#kontakt') { setTimeout(()=>openModal(), 300); }
@@ -2082,99 +2055,16 @@ function closeModal(){
 document.getElementById('kontaktModal').addEventListener('click',e=>{if(e.target===document.getElementById('kontaktModal'))closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('kontaktModal').classList.contains('open'))closeModal();}});
 
-// ── FORM (skickas direkt via FormSubmit – mailto endast som reserv)
-const MPAI_EMAIL='marcus.mpai@gmail.com';
-const FORM_ENDPOINT='https://formsubmit.co/ajax/'+MPAI_EMAIL;
-function sendMailto(subject,bodyLines){
-  const body=bodyLines.join('\n');
-  window.location.href=`mailto:${MPAI_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-async function sendDirect(subject,fields){
-  const payload=Object.assign({_subject:subject,_template:'box',_captcha:'false'},fields);
-  const res=await fetch(FORM_ENDPOINT,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(payload)
-  });
-  if(!res.ok)throw new Error('send failed');
-  const j=await res.json().catch(()=>({}));
-  if(j.success===false||j.success==='false')throw new Error('send failed');
-}
-function setSuccess(box,title,text){
-  const h=box.querySelector('h3,h4'); if(h)h.textContent=title;
-  const p=box.querySelector('p'); if(p)p.innerHTML=text;
-}
-const form=document.getElementById('contactForm');
-const succ=document.getElementById('formSuccess');
-if(form){form.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const data=new FormData(form);
-  const subject=`Ny förfrågan från MPAI.se – ${data.get('amne')||'okänt ämne'}`;
-  const btn=form.querySelector('.submit');
-  const oldTxt=btn.textContent; btn.disabled=true; btn.textContent='Skickar …';
-  try{
-    await sendDirect(subject,{
-      'Företag':data.get('foretag')||'–',
-      'Namn':data.get('namn')||'–',
-      'E-post':data.get('email')||'–',
-      'Ämne':data.get('amne')||'–',
-      'Meddelande':data.get('meddelande')||'(inget meddelande)',
-      _replyto:data.get('email')||''
-    });
-    setSuccess(succ,'Tack – förfrågan är skickad!','Den är på väg till mig nu.<br>Jag återkommer normalt inom 24 timmar.');
-  }catch(err){
-    sendMailto(subject,[
-      `Företag: ${data.get('foretag')||'–'}`,
-      `Namn: ${data.get('namn')||'–'}`,
-      `E-post: ${data.get('email')||'–'}`,
-      `Ämne: ${data.get('amne')||'–'}`,
-      '',
-      'Meddelande:',
-      data.get('meddelande')||'(inget meddelande)'
-    ]);
-    setSuccess(succ,'Nästan klart!','Direktsändningen gick inte fram – ditt mailprogram öppnas i stället med allt förifyllt. Tryck <strong>Skicka</strong> där.');
-  }
-  btn.disabled=false; btn.textContent=oldTxt;
-  form.style.display='none';succ.style.display='block';
-});}
-
-// ── QUICK CHAT WIDGET
+// ── QUICK CHAT WIDGET (samma verifierade kontaktformulär)
 function toggleChat(force){
   const p=document.getElementById('chatPanel');
   const open=force===undefined?!p.classList.contains('open'):force;
   p.classList.toggle('open',open);
-  if(open){const f=document.getElementById('chat-email');if(f)f.focus();}
+  if(open){const button=document.getElementById('quickContact');if(button)button.focus();}
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const p=document.getElementById('chatPanel');if(p&&p.classList.contains('open'))toggleChat(false);}
 });
-const chatForm=document.getElementById('chatForm');
-const chatSucc=document.getElementById('chatSuccess');
-if(chatForm){chatForm.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const data=new FormData(chatForm);
-  const subject='Snabbfråga från MPAI.se';
-  const btn=chatForm.querySelector('.submit');
-  const oldTxt=btn.textContent; btn.disabled=true; btn.textContent='Skickar …';
-  try{
-    await sendDirect(subject,{
-      'Från':data.get('email')||'–',
-      'Fråga':data.get('meddelande')||'(ingen fråga)',
-      _replyto:data.get('email')||''
-    });
-    setSuccess(chatSucc,'Skickat!','Din fråga är på väg – jag svarar normalt inom 24 timmar.');
-  }catch(err){
-    sendMailto(subject,[
-      `Från: ${data.get('email')||'–'}`,
-      '',
-      'Fråga:',
-      data.get('meddelande')||'(ingen fråga)'
-    ]);
-    setSuccess(chatSucc,'Nästan klart!','Direktsändningen gick inte fram – ditt mailprogram öppnas i stället. Tryck <strong>Skicka</strong> där.');
-  }
-  btn.disabled=false; btn.textContent=oldTxt;
-  chatForm.style.display='none';chatSucc.style.display='block';
-});}
 
 // ── DEMO-TEASER: roterar olika case med skriv-animation
 (()=>{
