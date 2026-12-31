@@ -73,6 +73,7 @@ function append(text,kind){
  if(thread.children.length>70)thread.firstChild.remove()
 }
 function answer(text,buttons=home,next=topic){
+ if(focus&&next!==focus[0])focus=null
  topic=next
  append(text,'reply');choices.replaceChildren()
  for(const label of buttons){
@@ -81,13 +82,42 @@ function answer(text,buttons=home,next=topic){
  log.scrollTop=log.scrollHeight
 }
 function reset(){
+ focus=null;turn=0
  thread.replaceChildren();input.value='';$('#send').disabled=true
  answer('Hej, jag är Milo! Vad vill du få hjälp med? Du kan skriva en fråga eller välja här.\n\nChatten stannar i fliken. Undvik känsliga uppgifter.',home,'')
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+const topics=[
+ ['excel',/excel|kalkyl|formel|pivot|csv/, 'Prova att beskriva kolumnerna och vilket resultat du vill se. Be om en formel och testa den på tre rader där du vet svaret.','Jag har datum i A och belopp i B. Hur får jag summan per månad? Förklara varje steg.','Be om ett testfall med en tom cell och ett med ett negativt belopp.'],
+ ['slides',/powerpoint|presentation|bildspel|slides/,'Börja med vad publiken ska kunna göra efteråt. Be om en disposition innan du skapar bilderna.','Skissa fem bilder för en personalträff om AI. Ge varje bild en huvudpoäng och en fråga till gruppen.','Be om ett kort talarstöd till varje bild. Läs det högt och stryk det som låter stelt.'],
+ ['mail',/outlook|mejl|mail|e-?post|inkorg/,'Vad vill du att mottagaren ska göra? Ge AI det målet och tre stödord så får du ett första utkast.','Skriv ett vänligt mejl på högst 70 ord. Vi behöver flytta tisdagens möte till torsdag. Be om bekräftelse.','Be om två ämnesrader. Välj den som gör nästa steg tydligast.'],
+ ['meeting',/mote|anteckning|protokoll|teams\b|dagordning/,'Be AI skilja beslut från sådant ni bara diskuterade. Kontrollera sedan ansvarig och datum.','Gör en lista med beslut, ansvarig och deadline. Skriv ”saknas” när något är oklart. Underlag: Vi testar i maj. Lisa tar fram ett förslag.','Före mötet kan du be om en agenda med ett önskat beslut för varje punkt.'],
+ ['word',/\bword\b|korrektur|skriva om|klarsprak|forbattra text/,'Ge texten en mottagare. Be om ett förslag där alla datum och belopp är oförändrade.','Skriv om ”Återkoppling emotses senast fredag” så att det blir tydligt vad läsaren ska göra.','Be om en lista över ändringarna så att du kan granska dem en i taget.'],
+ ['report',/rapport|sammanfatt|lang text|pdf|dokument/,'Bestäm vad läsaren behöver veta. Be om huvudbudskap, öppna frågor och vad som behöver följas upp.','Sammanfatta underlaget i tre punkter. Ange vilket stycke varje punkt bygger på. Markera det som är osäkert.','Välj en viktig siffra och leta upp den i originalet innan du delar sammanfattningen.'],
+ ['social',/facebook|linkedin|instagram|marknadsfor|sociala medier|inlagg/,'Beskriv en konkret händelse och vem du vill nå. Börja gärna med en mening du själv skulle använda.','Ge mig tre öppningar till ett inlägg om vår första workshop. Undvik säljspråk och hitta inte på resultat.','Läs upp texten. Byt ut ord som du aldrig skulle säga i ett samtal.'],
+ ['agent',/agent|automatis|automation|arbetsflode|rutin/,'En AI-agent kan arbeta i flera steg mot ett mål. Börja med en liten uppgift där du granskar resultatet innan något skickas.','Tänk dig en offertförfrågan. En agent kan plocka ut önskemål, markera luckor och föreslå ett svar som du godkänner.','Skriv ned vad som startar arbetet, vilka uppgifter som behövs och när en människa måste ta över.'],
+ ['school',/larare|rekt(o|ö)r|skola|pedagog|\bapt\b|undervisning/,'På en träff för skolpersonal kan ni prova att anpassa samma förklaring till olika åldrar. Använd påhittade elevexempel.','Förklara vattnets kretslopp för årskurs 3 och 6. Avsluta med en kontrollfråga för varje årskurs.','Låt kollegorna granska om begreppen är rätt och om frågorna faktiskt mäter förståelse.'],
+ ['leader',/ledning|ledare|chef|strategi|beslutsunderlag/,'Välj en process med tydlig ansvarig. Bestäm hur ni följer upp tidsåtgång och kvalitet innan ni börjar.','Gör ett beslutsunderlag för ett litet AI-test. Beskriv mål, risker, ansvarig och när vi ska avbryta.','Jämför ett vanligt arbetspass med ett AI-stött. Räkna in tiden för granskning.'],
+ ['public',/kommun|offentlig|forvaltning/,'Utgå från ett publicerat dokument och ett godkänt verktyg. Prova att göra informationen enklare att förstå.','Gör en lättläst sammanfattning av en offentlig mötesagenda. Behåll datum och kontaktvägar.','Be en kollega kontrollera att texten behåller originalets innebörd.'],
+ ['private',/privatperson|hemma|vardag|familj|fritid/,'Du kan börja med något vardagligt, som att planera en utflykt eller förklara ett svårt ord.','Planera en regnig lördag för fyra personer. Ge mig tre kostnadsfria aktiviteter inomhus.','Lägg till ett villkor i taget och se hur förslagen ändras.'],
+ ['prompt',/prompt|instruktion|hur fragar|stalla frag|bra fraga/,'Berätta vad du vill få gjort, vem det är till och hur svaret ska se ut. Ge gärna ett kort exempel.','Jag ska förklara AI för en nybörjare. Ge mig en vardagsjämförelse på tre meningar. Ställ en fråga om något saknas.','Om svaret blir för allmänt, be om ett konkret exempel från din bransch.'],
+ ['errors',/hallucin|hittar pa|lita pa|felaktig|kallkrit|faktakoll/,'AI kan låta säker även när den har fel. Kontrollera namn, siffror och viktiga påståenden mot originalet.','Vilka delar av ditt svar bygger direkt på texten jag gav dig? Visa styckena och markera egna antaganden.','Öppna källan själv och läs sammanhanget. En länk i ett svar är ingen garanti.'],
+ ['start',/nyborjar|borja med|komma (i ?gang|igang)|kommer (?:jag |vi |man )?i ?gang|starta med|forsta steget|^sjalv$/,'Välj en uppgift som tar tio minuter. Prova med ett påhittat exempel och jämför med hur du brukar göra.','Gör om en rörig inköpslista till en lista sorterad efter avdelning. Fråga mig om något är oklart.','Testa samma fråga med en tydlig längdgräns. Blev svaret mer användbart?'],
+ ['service',/kundtjanst|kundservice|kundfrag|support/,'Börja med fem vanliga frågor och era godkända svar. Låt en människa kontrollera förslagen innan de används.','Skriv ett vänligt svar om en försenad leverans. Lova inget nytt datum och fråga bara efter det som behövs.','Testa en fråga som saknar svar. Då ska guiden hänvisa vidare, inte gissa.'],
+ ['idea',/ideer|brainstorm|produktide|affarside/,'Beskriv ett problem och vem som har det. Be om flera billiga sätt att testa en lösning.','Ge tre sätt att testa intresset för en ny tjänst utan att bygga den först. Vad kan vi lära oss på en vecka?','Välj den idé som går snabbast att prova med en verklig användare.'],
+ ['plan',/planera|veckoplan|projektplan|prioriter/,'Börja med det som måste vara klart och när. Be sedan om en plan med luft för oväntade uppgifter.','Jag har två timmar och fem uppgifter. Fråga först efter tidsfrister och föreslå sedan en rimlig ordning.','Be om en reservplan om den viktigaste uppgiften tar dubbelt så lång tid.'],
+ ['language',/oversatt|engelska|andra sprak/,'Ange målgrupp och ton. Markera namn och facktermer som ska behållas.','Översätt texten till enkel engelska för en ny kund. Lista uttryck som kan tolkas på flera sätt.','Låt någon som kan språket granska viktiga texter.'],
+ ['visual',/bilder|bildgener|skapa en bild|gora en bild/,'Beskriv motivet, miljön, ljuset och var bilden ska användas. Ange också var du behöver tom yta för text.','Skapa en liggande bild av ett ljust mötesrum i Småland. Mjukt morgonljus och fri yta till vänster för rubriken.','Ändra en detalj åt gången, till exempel ljuset, så är det lättare att jämföra.']
+]
+let focus=null,turn=0
+function explain(row,step){
+ focus=row;turn=step
+ return answer((step===1?'Prova att skriva så här: ”':'')+row[step+2]+(step===1?'”':''),[step===1?'Nästa tips':'Visa exempel',step===0?'Ett tips till':'Till ämnet','Meny'],row[0])
+}
+
 function say(raw){
- const q=norm(raw)
- if(!q)return
+ const q=norm(raw).replace(/[^a-z0-9 -]/g,' ').replace(/ +/g,' ').trim().replace(/chat gpt/g,'chatgpt').replace(/co pilot|copliot|copilott/g,'copilot').replace(/utbilning|utbildnig/g,'utbildning').replace(/work shop|wokshop/g,'workshop').replace(/kosstar|kosttar/g,'kostar').replace(/foraldra hjalpen/g,'foraldrahjalpen')
+ if(!q){if(raw.trim())answer('Skriv gärna ett ämne, till exempel Excel eller utbildning.');return}
  append(raw,'mine')
  const match=re=>re.test(q)
  const options=['Tjänster','Pris','Kontakt']
@@ -100,10 +130,42 @@ function say(raw){
   const target=document.getElementById(id)
   if(target){toggle(false);target.open=true;target.scrollIntoView({block:'start'});target.querySelector('summary')?.focus({preventScroll:true});return}
  }
- if(match(/\b(pris|kost|betala|gratis|offert|avgift|dyrt|arvode|budget|hur mycket)/)){
+ if(!match(/hur betalar|hur mycket tid/)&&match(/\b(pris|kost|betala|gratis|offert|avgift|dyrt|arvode|budget|hur mycket|vad tar ni|vad tar marcus)/)){
+  if(match(/foraldrahjalp|klamp|buskalender|licens|abonnemang/))return answer('Jag har ingen aktuell prislista för det. Kontrollera priset direkt hos tjänsten eller fråga Marcus.', ['Visa projekt','Kontakt'])
   const item={team:'utbildningen',talk:'föreläsningen',business:'ert upplägg',policy:'rådgivningen'}[topic]||'uppdraget'
   return answer('Första samtalet på 20 minuter är kostnadsfritt. Marcus lämnar ett prisförslag för '+item+' innan du bestämmer dig.', ['Boka samtal','Hur går det till?','Meny'])
  }
+ if(match(/^(meny|borja om|hem|tillbaka)$/)){focus=null;return answer('Vad vill du kika på?',home,'')}
+ if(focus&&match(/^(ja|ja tack|visa exempel|exempel|ge mig ett exempel|visa mig|hur da|kan du visa|kan du ge ett exempel|ett tips till|mer|fler tips|nasta tips|till amnet|beratta mer)$/))return explain(focus,q==='till amnet'?0:/tips|mer/.test(q)?(turn===2?0:2):1)
+ if(match(/^(nej|nej tack|annat|nagot annat|byt amne)$/)){focus=null;return answer('Okej, vi byter ämne. Vad passar bättre?',home,'')}
+ if(match(/^(exempel|visa exempel|ge mig ett exempel|ja|ja tack|beratta mer|hur da|mer)$/)){
+  if(topic==='business')return explain(topics.find(r=>r[0]==='meeting'),0)
+  if(topic==='team')return answer('En workshop kan börja med att alla får samma fiktiva mejl. Ni provar olika instruktioner och jämför resultaten.', ['Mejl','Pris','Boka samtal'],'team')
+  if(topic==='talk')return answer('En föreläsning kan visa hur man får ut beslut ur mötesanteckningar och hur man granskar resultatet.', ['Möten','Pris'],'talk')
+  return answer('Vad vill du se ett exempel på?', ['Mejl','Excel','En bra prompt','Visa projekt'])
+ }
+ if(match(/boka|kontakt|ringa|telefon|hor av|fa tag i|nar jag marcus|mejla marcus|maila marcus/))return answer('Välj ”Kontakta Marcus” under skrivfältet för att föreslå en tid. Du kan också mejla marcus.mpai@gmail.com eller ringa 079-356 29 46. Chatten skickas inte med.', ['När kan vi ses?','Pris','Meny'])
+ if(match(/hur betalar|faktura|swish|betalning/))return answer('Du kan betala med Swish eller faktura. Marcus skickar betalningsinstruktionerna via mejl.', ['Pris','Kontakt'])
+ if(match(/hur lang|hur mycket tid|hur manga (minuter|timmar)|tidsatgang/))return answer(/forsta|samtal/.test(q)?'Första samtalet tar 20 minuter.':topic==='talk'?'AI just nu tar ungefär 60 minuter.':topic==='team'?'Längden på en workshop beror på vad ni vill öva på. Berätta hur mycket tid ni har så kan Marcus föreslå ett upplägg.':'Ett första samtal tar 20 minuter. Föreläsningen AI just nu tar ungefär en timme.', ['Pris','Boka samtal'])
+ if(match(/hur manga deltagare|gruppstorlek|hur manga kan|vi ar \d+/))return answer('Berätta hur många ni är och om alla ska öva själva. Marcus kan då föreslå ett upplägg för gruppen.', ['Workshop','Kontakt'],'team')
+ if(match(/forkunskap|kunna nagot|teknisk|behover jag kunna/))return answer('Du behöver inga AI-förkunskaper. Ta gärna med en uppgift du tycker är krånglig så har ni något konkret att börja med.', ['Nybörjare','Boka samtal'])
+ if(match(/skillnad|jamfor/)&&match(/workshop|forelas/))return answer('Välj en föreläsning för en gemensam överblick. Välj en workshop om deltagarna ska prova själva och få återkoppling.', ['Föreläsning','Workshop'])
+ if(match(/lagras|sparas|sparar du|minns du|laser marcus/))return answer('Jag håller kvar samtalet i den här sidan tills du laddar om eller börjar om. Marcus får inte dina chattmeddelanden. Kontaktformuläret är separat.', ['Kontakt','Meny'])
+ if(match(/vad (ar|betyder) (ai|artificiell intelligens)$|forklara ai$/))return answer('AI är ett samlingsnamn för teknik som kan lösa uppgifter som att känna igen mönster eller skapa text. Ett exempel är att göra en lång text kortare.', ['Sammanfatta','En bra prompt','Nybörjare'])
+ if(match(/generativ ai/))return answer('Generativ AI skapar till exempel text eller bilder utifrån instruktioner. Börja gärna med en liten uppgift där du kan bedöma svaret.', ['En bra prompt','Skapa en bild'])
+ if(match(/^(vad kan du|vad kan milo|hjalp mig|hjalp|vad kan ni|hur kan ni)( hjalpa (mig|oss) med| gora)?$/))return answer('Jag kan visa vad Marcus erbjuder och ge dig ett exempel att prova direkt. Vad vill du göra?', ['Spara tid','En bra prompt','Visa projekt','Tjänster'])
+ if(match(/sweden|ljungby|vaxjo|varnamo|almhult|halmstad|pa plats|distans|digitalt|online|kvall|helg/))return answer('Marcus utgår från Ljungby och arbetar både digitalt och på plats. Fråga honom om en viss ort eller tid. Kvällar och helger är ofta möjliga.', ['Boka samtal','Pris'])
+ if(match(/licens|abonnemang|konto/))return answer('Det beror på verktyget och vilka funktioner ni vill testa. Berätta vad ni redan har tillgång till innan ni väljer upplägg.', ['Copilot','Workshop','Kontakt'])
+ if(match(/\b(ai|egen) (app|hemsida)|bygga|utveckla|hemsida|webbsida/))return answer('Vilket problem ska lösningen lösa och vem ska använda den? Marcus kan hjälpa dig att undersöka en första enkel version.', ['Visa projekt','Boka samtal'])
+ if(match(/vad ar chatgpt|hur anvander jag chatgpt/))return answer('ChatGPT är ett verktyg där du kan skriva en fråga och arbeta vidare med svaret. Testa att ange mål, mottagare och format.', ['En bra prompt','Mejl','Workshop'])
+ if(match(/vad ar copilot|hur anvander jag copilot/))return answer('Microsoft 365 Copilot ger AI-stöd i arbetsverktyg. Vad vill du prova? Funktionerna beror på er licens.', ['Excel','Word','PowerPoint','Outlook'])
+ if(!match(/workshop|forelas|utbild|policy|integritet|kanslig|kunddata|foraldrahjalp|buskalender|slaktforsk|klamp|vem ar|vem driver/)){
+  const row=topics.find(r=>r[1].test(q))
+  if(row)return explain(row,0)
+ }
+ if(match(/vad ar mpai|vad star mpai for/))return answer('MPAI står för Marcus Petersson AI. Marcus driver företaget i Ljungby och hjälper människor att använda AI i praktiken.',options,'about')
+ if(match(/^(hej|hej hej|hejsan|halla|tjena|god morgon|god kvall|tja|hello|hi)( milo)?$/))return answer('Hej! Jag är Milo. Vad vill du veta mer om?',home,'')
+ if(match(/^(bra|tack|tack sa mycket|toppen|tack milo|perfekt|okej|ok)$/))return answer('Säg gärna till om du vill testa något mer!',home,'')
  if(match(/med kollegor|tillsammans/))return answer('Välj en återkommande uppgift och låt alla testa samma exempel. Jämför sedan både tiden och kvaliteten. Marcus kan leda övningen hos er.', ['Boka samtal','Pris','Meny'],'team')
  if(match(/sjalv|nyborjare|komma igang|borja med/))return answer('Prova med en påhittad text. Be AI göra den lättare att läsa och förklara vad som ändrades. Vill du testa något mer?', ['Mejl','Möten','Fler tips','Meny'],'self')
  if(match(/mejl|mail|e-post/))return answer('Testa att skriva ”Gör ett kort och vänligt mejl av mina tre stödord. Fråga mig om något saknas.” Läs igenom innan du skickar.', ['Fler tips','Workshop','Meny'],'business')
@@ -120,7 +182,8 @@ function say(raw){
  if(match(/projekt|byggt|referens|case|skapat/))return answer('Här är fyra saker Marcus har byggt eller arbetat med. Vilken är du nyfiken på?', ['Föräldrahjälpen','Buskalendern','Släktforskning','Klamp'],'projects')
  if(match(/forelas|ai just nu/))return answer('AI just nu är en föreläsning på ungefär en timme. Marcus visar vad som händer inom AI med exempel för er verksamhet.', ['Pris','Boka samtal','Meny'],'talk')
  if(match(/policy|sakerhet|gdpr|integritet|kanslig|kunddata/))return answer('Marcus hjälper er att sätta riktlinjer för vilka verktyg och uppgifter som får användas. Använd påhittade exempel när du beskriver ert behov här.', options,'policy')
- if(match(/copilot|chatgpt|gemini|claude|grok/))return answer('Copilot kan ge stöd i Microsoft 365. ChatGPT är en fristående tjänst. Vilket som passar beror på era uppgifter, licenser och regler. Marcus kan visa båda.', ['Workshop','Pris','Meny'],'team')
+ if(match(/gemini|claude|grok/))return answer('Marcus visar flera AI-verktyg i sina utbildningar. Vilket arbetsmoment vill du prova?', ['Mejl','Rapporter','Workshop'])
+ if(match(/copilot|chatgpt/))return answer('Copilot kan ge stöd i Microsoft 365. ChatGPT är en fristående tjänst. Vilket som passar beror på era uppgifter, licenser och regler. Marcus kan visa båda.', ['Workshop','Pris','Meny'],'team')
  if(match(/utbild|workshop|team|kolleg|kurs|lara|skola|personal/))return answer('På en workshop provar ni AI med egna arbetsuppgifter. Vill du lära dig själv eller tillsammans med kollegor?', ['Själv','Med kollegor','Pris'],'team')
  if(match(/tjanst|erbjud|vad gor|vad kan marcus|vad ar mpai|radgiv/))return answer('Marcus hjälper till med konkreta problem, utbildningar, föreläsningar och råd om AI. Vad passar dig?', ['AI för företag','Workshop','Föreläsning','AI-policy'],'services')
  if(match(/foretag|jobb|spara tid|verksamhet|automati|admin|effektiv/))return answer('Vad tar mest tid en vanlig arbetsvecka? Välj en uppgift så får du ett exempel att testa.', ['Mejl','Möten','Rapporter','Workshop'],'business')
@@ -192,3 +255,4 @@ document.getElementById('chatFab')?.remove()
 document.getElementById('chatPanel')?.remove()
 idle()
 })()
+
