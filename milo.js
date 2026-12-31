@@ -47,6 +47,19 @@ host.innerHTML=`<style>
 #mp-milo .mp-hide{flex:none}
 }
 @media(max-width:420px){#navWrap .nav-links{justify-content:space-between;gap:0}#navWrap .nav-links a{padding:6px 4px;font-size:12px}#navWrap .nav-links .btn-cta-nav{margin-left:0;padding:7px 8px}}
+@media(max-width:1339px){
+ html.mp-guide{--mp-rail:clamp(38px,10.8vw,54px)}
+ html.mp-guide :is(.wrap,.hero-inner,.tools-inner){padding-left:var(--mp-rail)}
+ #mp-milo .mp-slot{display:none}
+ #mp-milo .mp-note{width:min(460px,calc(100% - 44px))}
+ #mp-fly{width:calc(var(--mp-rail) - 6px)}
+}
+@media(max-width:480px){
+ html.mp-guide :is(.wrap,.hero-inner,.tools-inner){padding-right:14px}
+ html.mp-guide .hero h1{font-size:clamp(1.95rem,9.5vw,4rem)}
+ html.mp-guide .project-name{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:no-preference){#mp-fly{transition:transform .19s ease-out}}
 </style><span class="mp-slot"></span><div class="mp-note"><div aria-live="polite"></div><div class="mp-options"></div></div><button type="button" class="mp-hide" aria-label="Dölj Milo" title="Dölj Milo">×</button>`
 const fly=document.createElement('div'),back=document.createElement('button')
 fly.id='mp-fly';fly.setAttribute('aria-hidden','true')
@@ -180,7 +193,7 @@ function schedule(wait=4200){
  outingTimer=setTimeout(outing,wait)
 }
 function wake(){
- land();schedule(600)
+ land();schedule(1500)
 }
 function room(w,top,bottom){
  // Collect only visible line boxes and interactive objects, leaving the gutters free.
@@ -222,29 +235,16 @@ function outing(){
  const point=(a,b,s,angle,offset)=>path.push({transform:'translate3d('+(a-x)+'px,'+(b-y)+'px,0) rotate('+angle+'deg) scale('+s+')',offset,easing:'ease-in-out'})
  point(x,y,1,0,0)
  if(narrow.matches){
-  const lane=room(w,top,h-42)
-  const left=lane?Math.min(lane.edge/2,13):0
-  if(!lane&&top+120<h-65){
-   point(10,top-12,.39,-12,.14)
-   point(9,top+80,.35,6,.29)
-   point(9,Math.min(top+290,h-90),.36,-6,.55)
-   point(9,top+70,.35,7,.8)
-   point(10,top-12,.39,10,.89)
-  }else if(lane){
-   const tiny=Math.min(.46,(lane.edge-4)/r.width)
-   const far=Math.min(lane.limit-23,w*(round++%2?.46:.68))
-   point(left,top-16,tiny,-17,.105)
-   point(left,lane.y,tiny,5,.25)
-   point(far*.54,lane.y,.76,12,.37)
-   point(far,lane.y,.88,-8,.5)
-   point(far-8,lane.y-2,.85,5,.59)
-   point(left,lane.y,tiny,-11,.77)
-   point(left,top-16,tiny,4,.9)
-  }else{
-   point(x-4,y-15,.91,18,.2)
-   point(x+4,y+16,.8,-15,.48)
-   point(x-4,y-14,.9,16,.74)
-  }
+  const lane=room(w,top,h-92)
+  const bottom=h-100
+  if(bottom<top+65)return
+  const stop=lane?lane.y:Math.max(top+32,Math.min(bottom,y+(round++%2?-115:115)))
+  const far=lane?Math.min(lane.limit-24,w*(round++%2?.48:.68)):x
+  const scale=Math.min(1,38/r.width)
+  point(x,stop,.92,6,.22)
+  point(far,stop,scale,8,.48)
+  point(far,stop-2,scale,-5,.56)
+  point(x,stop,.9,-6,.78)
  }else{
   const box=host.getBoundingClientRect(),half=r.width*.5
   const right=w-half-12
@@ -284,7 +284,7 @@ function mount(){
  if(narrow.matches){nav.append(host);document.body.append(fly);fly.removeAttribute('style')}
  else document.body.append(fly,host)
  root.classList.toggle('mp-guide',!hidden)
- previousX=null;request()
+ previousX=previousY=null;request()
 }
 function request(){if(!raf&&!hidden)raf=requestAnimationFrame(draw)}
 function draw(t){
@@ -296,7 +296,23 @@ function draw(t){
  if(blocked!==mode){mode=blocked;host.style.visibility=fly.style.visibility=blocked?'hidden':'visible'}
  if(blocked){land();clearTimeout(timer);timer=null;return}
  if(next!==pending||(!timer&&next!==active)){pending=next;settle()}
- if(small){host.style.transform='';const b=slot.getBoundingClientRect();fly.style.transform='translate3d('+(b.left+b.width/2-21)+'px,'+(b.top+b.height/2-18.4)+'px,0)';return}
+ if(small){
+  host.style.transform=''
+  const rail=parseFloat(getComputedStyle(fly).width)+6
+  const x=rail/2,top=nav.getBoundingClientRect().bottom+rail*.6+8
+  const bottom=h-94-rail*.5
+  const progress=Math.min(1,Math.max(0,scrollY/Math.max(1,root.scrollHeight-h)))
+  const y=top+Math.max(0,bottom-top)*(.06+.86*progress+.2*Math.min(1,Math.max(0,scrollY/320))*(1-progress))
+  fly.style.transform='translate3d(3px,'+(y-(rail-6)*.438)+'px,0)'
+  if(!reduce.matches&&previousY!=null&&Math.abs(y-previousY)>1&&t-glint>58){
+    glint=t
+    const dot=document.createElement('i');dot.className='mp-glint'
+    dot.style.cssText='width:4px;height:4px;left:'+x+'px;top:'+previousY+'px'
+    document.body.append(dot)
+    dot.animate([{opacity:.63},{opacity:0}],{duration:320}).onfinish=()=>dot.remove()
+  }
+  previousY=y;return
+ }
  const p=Math.min(1,Math.max(0,scrollY/225)),width=102-44*p
  const a=hero.getBoundingClientRect(),edge=w-host.offsetWidth/2-9
  const x=(document.querySelector('.hero-inner').getBoundingClientRect().right-100)*(1-p)+edge*p
