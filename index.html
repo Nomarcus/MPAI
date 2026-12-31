@@ -1118,6 +1118,19 @@ textarea { min-height:120px; resize:vertical; }
   .contact-modal-box h2,.contact-modal-box .modal-sub,.contact-alternative,.contact-topic,.contact-modal-box .form-privacy {margin-left:8px;margin-right:8px;}
   #contactEmbed {height:870px;border-radius:8px;}
 }
+/* Tre jämnstora projekt på större skärmar. */
+@media(min-width:1025px) {
+  .project-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .project-grid:not(:has(details[open])) .project-detail summary {
+    grid-template-columns:minmax(0,1fr); align-content:start; gap:18px;
+  }
+  .project-grid:not(:has(details[open])) .project-cover { justify-self:start; }
+  .project-grid:not(:has(details[open])) .project-desc { min-height:4.65em; }
+  .project-grid:has(details[open]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(min-width:769px) and (max-width:1024px) {
+  .project-grid { grid-template-columns:minmax(0,1fr); }
+}
 /* Spel i referensavsnittet */
 .project-detail.game .project-cover { width:100px; height:auto; justify-self:center; border-radius:20%; }
 .game-story { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:32px; align-items:center; }
@@ -1581,7 +1594,7 @@ textarea { min-height:120px; resize:vertical; }
   <div class="wrap">
     <span class="s-label">Egna projekt · Referenscase</span>
     <h2>Det här är AI <em>i praktiken.</em></h2>
-    <p class="s-lead case-intro">Här är fyra exempel på hur jag använder AI i praktiken, från en adventskalender och släktforskning till två rytmspel.</p>
+    <p class="s-lead case-intro">Här är tre exempel på hur jag använder AI i praktiken, från en adventskalender och släktforskning till ett rytmspel.</p>
     <div class="project-grid">
       <details class="project-detail" id="buskalendern">
         <summary>
@@ -1650,14 +1663,6 @@ textarea { min-height:120px; resize:vertical; }
         </summary>
         <div class="project-detail-body game-story"><div><span class="s-label">Spelutveckling med AI</span><h2>Hur får man ett spel att kännas rätt i handen?</h2><p>I Klamp hör du först en kort rytm och spelar sedan tillbaka den. Din trupp marscherar, anfaller eller försvarar sig beroende på vad du spelar.</p><p>Jag använde AI som stöd när jag utvecklade spelet. En av de viktigaste frågorna var hur exakt man måste träffa takten. Det behövde jag själv känna efter genom att spela, justera och testa igen.</p><a class="btn btn-primary" href="https://apps.apple.com/app/klamp-viking-rhythm/id6844145594">Klamp på App Store ↗</a></div>
           <video controls playsinline preload="none" poster="/spel/klamp.jpg" src="/spel/klamp.mp4" aria-label="Spelklipp från Klamp: Viking Rhythm"></video>
-        </div>
-      </details>
-      <details class="project-detail game" id="afterglow">
-        <summary>
-          <img class="project-cover" width="320" height="320" loading="lazy" src="/spel/afterglow.png" alt=""><span><span class="project-name">Afterglow: Glass Rhythm</span><span class="project-desc">Varje glasplatta spelar en ton. När du landar rätt växer en melodi fram.</span><span class="project-result">Ännu inte släppt på App Store</span><span class="project-read"><span class="project-read-open">Se spelklipp (20 sek)</span><span class="project-read-close">Visa mindre</span></span></span>
-        </summary>
-        <div class="project-detail-body game-story"><div><span class="s-label">Spelutveckling med AI</span><h2>Hur spelar man en melodi med en enda tumme?</h2><p>I Afterglow styr du en boll längs en bana av glasplattor. När banan delar sig måste du välja väg och samtidigt hålla takten.</p><p>Här använde jag AI som stöd i arbetet med ett rytmspel i 3D. Utmaningen var att få ljud, ljus och rörelse att hjälpa spelaren att se var nästa ton finns.</p></div>
-          <video controls playsinline preload="none" poster="/spel/afterglow.jpg" src="/spel/afterglow.mp4" aria-label="Spelklipp från Afterglow: Glass Rhythm"></video>
         </div>
       </details>
     </div>
