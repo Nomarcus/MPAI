@@ -47,10 +47,6 @@ small{display:block;font-size:12px;color:#e3eddf}
 #choices button{border:1px solid #97af9b;color:#194b31;border-radius:17px;padding:7px 11px;font-size:14px;background:white;text-align:left}
 #choices button:hover{background:#dae6d6}
 footer{padding:10px 12px;border-top:1px solid #22412a22;background:#fff}
-form{display:flex;align-items:center;gap:6px}
-input{flex:1;min-width:0;font-size:16px;padding:8px 5px;border:0;background:none}
-#send{background:var(--g);color:white;border-radius:50%;width:40px;height:40px;font-size:23px}
-#send:disabled{opacity:.42;cursor:default}
 #contact{display:block;margin:7px auto 0;color:var(--g);font-size:14px;padding:4px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){#launch{width:59px;height:56px}#hint,#box{bottom:calc(var(--base) + 65px)}#box{height:min(475px,calc(var(--vh,100dvh) - 95px))}}
 @media(max-height:560px){#box{bottom:8px;height:calc(var(--vh,100dvh) - 16px)}}
@@ -63,10 +59,10 @@ input{flex:1;min-width:0;font-size:16px;padding:8px 5px;border:0;background:none
 <section id="box" role="dialog" aria-labelledby="name" hidden>
 <header><img src="${image}" alt=""><div><strong id="name">Milo</strong><small>MPAI:s guide · Förberedda svar</small></div><button id="reset" title="Börja om" aria-label="Börja om">↺</button><button id="close" aria-label="Stäng chatten">×</button></header>
 <div id="log" tabindex="0"><div id="thread" role="log" aria-live="polite"></div><div id="choices"></div></div>
-<footer><form autocomplete="off"><input maxlength="300" aria-label="Fråga Milo" placeholder="Skriv din fråga…" required><button id="send" disabled aria-label="Skicka fråga">↑</button></form><button id="contact">Kontakta Marcus →</button></footer>
+<footer><button id="contact">Kontakta Marcus →</button></footer>
 </section>`
-const $=s=>dom.querySelector(s),box=$('#box'),launch=$('#launch'),hint=$('#hint'),log=$('#log'),thread=$('#thread'),choices=$('#choices'),input=$('input')
-const home=['AI för företag','Lära mig AI','Tjänster','Visa projekt']
+const $=s=>dom.querySelector(s),box=$('#box'),launch=$('#launch'),hint=$('#hint'),log=$('#log'),thread=$('#thread'),choices=$('#choices')
+const home=['AI för företag','Lära mig AI','Tjänster','Visa projekt','AI-tips','Pris']
 let topic='',bag=[],quiet=false,timeout,hideTimer,lastHint=-Infinity,seen=new Set()
 function append(text,kind){
  const row=document.createElement('div');row.className=kind;row.textContent=text;thread.append(row)
@@ -76,15 +72,15 @@ function answer(text,buttons=home,next=topic){
  if(focus&&next!==focus[0])focus=null
  topic=next
  append(text,'reply');choices.replaceChildren()
- for(const label of buttons){
+ for(const label of new Set([...buttons,...(buttons===home||buttons.includes('Meny')?[]:['Meny'])])){
   const button=document.createElement('button');button.textContent=label;button.onclick=()=>say(label);choices.append(button)
  }
  log.scrollTop=log.scrollHeight
 }
 function reset(){
  focus=null;turn=0
- thread.replaceChildren();input.value='';$('#send').disabled=true
- answer('Hej, jag är Milo! Vad vill du få hjälp med? Du kan skriva en fråga eller välja här.\n\nChatten stannar i fliken. Undvik känsliga uppgifter.',home,'')
+ thread.replaceChildren()
+ answer('Hej, jag är Milo! Jag håller på att lära mig AI. En riktigt smart AI kommer snart!\n\nVälj ett ämne så länge.',home,'')
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
 const topics=[
@@ -120,6 +116,11 @@ function say(raw){
  if(!q){if(raw.trim())answer('Skriv gärna ett ämne, till exempel Excel eller utbildning.');return}
  append(raw,'mine')
  const match=re=>re.test(q)
+ const labels=['Excel','PowerPoint','Outlook','Möten','Word','Rapporter','Sociala medier','AI-agenter','Skola','Ledning','Kommun','Vardag','Prompter','Källkritik','Kom igång','Kundservice','Idéer','Planering','Översättning','Bilder']
+ if(raw==='AI-tips')return answer('Vad vill du ha tips om?', ['Kontorsverktyg','Jobb och skola','Kreativitet','AI-grunder','Meny'],'tips')
+ const groups={'Kontorsverktyg':[0,1,2,3,4,5],'Jobb och skola':[7,8,9,10,15],'Kreativitet':[6,16,17,18,19],'AI-grunder':[11,12,13,14]}
+ if(Object.hasOwn(groups,raw))return answer('Välj ett område.', [...groups[raw].map(i=>labels[i]),'AI-tips','Meny'],'tips')
+ if(labels.includes(raw))return explain(topics[labels.indexOf(raw)],0)
  const options=['Tjänster','Pris','Kontakt']
  if(match(/(mejl|mail|e-post).*(marcus|adress)|marcus.*(mejl|mail|e-post)/))return answer('Du når Marcus på marcus.mpai@gmail.com. Du kan också välja Kontakta Marcus här nedanför.', ['Meny'])
  if(match(/utbild|workshop|kurs/))topic='team'
@@ -144,7 +145,7 @@ function say(raw){
   if(topic==='talk')return answer('En föreläsning kan visa hur man får ut beslut ur mötesanteckningar och hur man granskar resultatet.', ['Möten','Pris'],'talk')
   return answer('Vad vill du se ett exempel på?', ['Mejl','Excel','En bra prompt','Visa projekt'])
  }
- if(match(/boka|kontakt|ringa|telefon|hor av|fa tag i|nar jag marcus|mejla marcus|maila marcus/))return answer('Välj ”Kontakta Marcus” under skrivfältet för att föreslå en tid. Du kan också mejla marcus.mpai@gmail.com eller ringa 079-356 29 46. Chatten skickas inte med.', ['När kan vi ses?','Pris','Meny'])
+ if(match(/boka|kontakt|ringa|telefon|hor av|fa tag i|nar jag marcus|mejla marcus|maila marcus/))return answer('Välj ”Kontakta Marcus” längst ner för att föreslå en tid. Du kan också mejla marcus.mpai@gmail.com eller ringa 079-356 29 46. Chatten skickas inte med.', ['När kan vi ses?','Pris','Meny'])
  if(match(/hur betalar|faktura|swish|betalning/))return answer('Du kan betala med Swish eller faktura. Marcus skickar betalningsinstruktionerna via mejl.', ['Pris','Kontakt'])
  if(match(/hur lang|hur mycket tid|hur manga (minuter|timmar)|tidsatgang/))return answer(/forsta|samtal/.test(q)?'Första samtalet tar 20 minuter.':topic==='talk'?'AI just nu tar ungefär 60 minuter.':topic==='team'?'Längden på en workshop beror på vad ni vill öva på. Berätta hur mycket tid ni har så kan Marcus föreslå ett upplägg.':'Ett första samtal tar 20 minuter. Föreläsningen AI just nu tar ungefär en timme.', ['Pris','Boka samtal'])
  if(match(/hur manga deltagare|gruppstorlek|hur manga kan|vi ar \d+/))return answer('Berätta hur många ni är och om alla ska öva själva. Marcus kan då föreslå ett upplägg för gruppen.', ['Workshop','Kontakt'],'team')
@@ -172,7 +173,7 @@ function say(raw){
  if(match(/mote|protokoll|anteckning/))return answer('Prova med påhittade mötesanteckningar. Be AI lista beslut, ansvarig och tidsfrist. Skriv att okända uppgifter ska lämnas tomma.', ['Rapporter','Workshop','Meny'],'business')
  if(match(/rapport|sammanfatt/))return answer('Be om en mall med tre rubriker – vad som hänt, vad som återstår och vilka beslut som behövs. Kontrollera alla siffror själv.', ['Mejl','Workshop','Meny'],'business')
  if(match(/^(borja om|meny|tillbaka|hem)$/))return answer('Vad vill du kika på?',home,'')
- if(match(/kontakt|boka|mejladress|telefon|ringa|e-postadress|prata med marcus|na marcus|^mailadress/))return answer('Välj ”Kontakta Marcus” under skrivfältet för att öppna formuläret. Du kan också mejla marcus.mpai@gmail.com eller ringa 079-356 29 46. Inget från chatten skickas med.', ['När kan vi ses?','Meny'])
+ if(match(/kontakt|boka|mejladress|telefon|ringa|e-postadress|prata med marcus|na marcus|^mailadress/))return answer('Välj ”Kontakta Marcus” längst ner för att öppna formuläret. Du kan också mejla marcus.mpai@gmail.com eller ringa 079-356 29 46. Inget från chatten skickas med.', ['När kan vi ses?','Meny'])
  if(match(/var finns|ljungby|plats|digitalt|kvall|helg|nar kan|var haller|var bor|var ligger/))return answer('Marcus finns i Ljungby i Småland. Ni kan ses digitalt eller på plats, ofta även på kvällar och helger.', ['Boka samtal','Meny'])
  if(match(/hur lang|hur gar|forsta samtal|nasta steg|upplagg/))return answer(topic==='talk'&&match(/hur lang/)?'Föreläsningen AI just nu tar ungefär 60 minuter.':'Ni börjar med 20 minuter om vad du vill få gjort. Om AI passar får du ett förslag och väljer själv om du vill fortsätta.', ['Boka samtal','Pris','Meny'])
  if(match(/foraldra|lax|skolarbet/))return answer('Med Föräldrahjälpen kan du fota en läxa, ange årskurs och få hjälp att förklara uppgiften för barnet steg för steg.', ['Öppna Föräldrahjälpen','Visa projekt'],'parent')
@@ -209,22 +210,19 @@ function toggle(open){
  clearHint();box.hidden=!open;launch.setAttribute('aria-expanded',String(open))
  launch.setAttribute('aria-label',open?'Stäng chatten med Milo':'Öppna chatten med Milo')
  if(open){
-  quiet=true;fit();log.scrollTop=log.scrollHeight
-  if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
-  else $('#close').focus({preventScroll:true})
+  quiet=true;fit();log.scrollTop=thread.childElementCount===1?0:log.scrollHeight
+  $('#close').focus({preventScroll:true})
  }else launch.focus({preventScroll:true})
 }
-$('#reset').onclick=()=>{reset();input.focus({preventScroll:true})}
+$('#reset').onclick=()=>{reset();log.scrollTop=0;choices.firstElementChild.focus({preventScroll:true})}
 $('#close').onclick=()=>toggle(false)
 launch.onclick=()=>toggle(box.hidden)
 $('#thought').onclick=()=>toggle(true)
 $('#quiet').onclick=()=>{quiet=true;clearHint()}
 $('#contact').onclick=()=>{toggle(false);window.openModal()}
-input.oninput=()=>$('#send').disabled=!input.value.trim()
-$('form').onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(text){input.value='';$('#send').disabled=true;say(text);input.focus({preventScroll:true})}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearHint();if(!box.hidden)toggle(false)}})
 document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(host)){clearHint();if(!box.hidden)toggle(false)}})
-const tips=['Hej, jag är Milo. Fråga mig om MPAI!','Vad tar tid varje vecka? Jag kan ge dig ett exempel.','Marcus finns i Ljungby och hjälper dig även digitalt.','Vill du jämföra en workshop och en föreläsning?','Första samtalet tar 20 minuter och är gratis.','Nyfiken på hur Marcus byggde sina projekt?','Du kan också skriva din fråga här.','Använd påhittade exempel när du frågar mig.']
+const tips=['Hej, jag är Milo! Välj ett ämne så hjälper jag dig.','Vad tar tid varje vecka? Jag kan ge dig ett exempel.','Marcus finns i Ljungby och hjälper dig även digitalt.','Vill du jämföra en workshop och en föreläsning?','Första samtalet tar 20 minuter och är gratis.','Nyfiken på hur Marcus byggde sina projekt?','Välj ett ämne så guidar jag dig.','Undvik känsliga uppgifter i kontaktformuläret.']
 const areas=[document.querySelector('.hero'),...document.querySelectorAll('section[id]')]
 function idle(){
  clearHint()
