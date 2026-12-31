@@ -1118,15 +1118,17 @@ textarea { min-height:120px; resize:vertical; }
   .contact-modal-box h2,.contact-modal-box .modal-sub,.contact-alternative,.contact-topic,.contact-modal-box .form-privacy {margin-left:8px;margin-right:8px;}
   #contactEmbed {height:870px;border-radius:8px;}
 }
-/* Tre jämnstora projekt på större skärmar. */
-@media(min-width:1025px) {
-  .project-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .project-grid:not(:has(details[open])) .project-detail summary {
-    grid-template-columns:minmax(0,1fr); align-content:start; gap:18px;
-  }
-  .project-grid:not(:has(details[open])) .project-cover { justify-self:start; }
-  .project-grid:not(:has(details[open])) .project-desc { min-height:4.65em; }
-  .project-grid:has(details[open]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#foraldrahjalpen .project-cover {
+  width:min(100%,100px); height:auto; aspect-ratio:1; justify-self:center;
+  border:0; border-radius:0; background:transparent;
+}
+@media(max-width:768px) {
+  #foraldrahjalpen .project-cover { width:86px; }
+}
+@media(max-width:390px) {
+  #foraldrahjalpen summary { grid-template-columns:66px minmax(0,1fr); }
+  #foraldrahjalpen .project-cover { width:66px; }
+  #foraldrahjalpen .project-name { font-size:1.1rem; overflow-wrap:anywhere; }
 }
 @media(min-width:769px) and (max-width:1024px) {
   .project-grid { grid-template-columns:minmax(0,1fr); }
@@ -1594,8 +1596,50 @@ textarea { min-height:120px; resize:vertical; }
   <div class="wrap">
     <span class="s-label">Egna projekt · Referenscase</span>
     <h2>Det här är AI <em>i praktiken.</em></h2>
-    <p class="s-lead case-intro">Här är tre exempel på hur jag använder AI i praktiken, från en adventskalender och släktforskning till ett rytmspel.</p>
+    <p class="s-lead case-intro">Här är fyra exempel på hur jag använder AI för att hjälpa föräldrar med läxor, skapa en adventskalender, släktforska och utveckla ett rytmspel.</p>
     <div class="project-grid">
+      <details class="project-detail" id="foraldrahjalpen">
+        <summary>
+          <svg class="project-cover" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="96" fill="#059669"/>
+            <g transform="translate(128, 100)" fill="none" stroke="white" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 200 L20 40 C20 26 30 16 44 16 L212 16 C226 16 236 26 236 40 L236 280 C236 294 226 304 212 304 L44 304 C30 304 20 294 20 280 Z"/>
+              <line x1="60" y1="72" x2="196" y2="72"/>
+              <line x1="60" y1="120" x2="196" y2="120"/>
+              <line x1="60" y1="168" x2="156" y2="168"/>
+              <circle cx="196" cy="244" r="40" fill="#059669" stroke="white" stroke-width="24"/>
+              <path d="M180 244 L192 256 L216 232" stroke="white" stroke-width="20" fill="none"/>
+            </g>
+          </svg>
+          <span>
+            <span class="project-name">Föräldrahjälpen</span>
+            <span class="project-desc">Fota en läxa och få hjälp att förklara uppgiften för ditt barn, steg för steg.</span>
+            <span class="project-result">Uppmärksammad i P4 Kronoberg</span>
+            <span class="project-read"><span class="project-read-open">Så fungerar tjänsten</span><span class="project-read-close">Visa mindre</span></span>
+          </span>
+        </summary>
+        <div class="project-detail-body">
+          <span class="s-label">Referenscase · AI i vardagen</span>
+          <h2>Hur förklarar jag det här <em>för mitt barn?</em></h2>
+          <p class="s-lead case-intro">Ibland kan man själv räkna ut svaret men ändå ha svårt att förklara hur man kommer fram till det. Därför byggde jag Föräldrahjälpen.</p>
+          <div class="case-story">
+            <article class="case-step">
+              <h3>01 · Utgå från läxan</h3>
+              <p>Som förälder kan du ta en bild av uppgiften eller skriva din fråga. Du anger barnets årskurs så att förklaringen passar barnets nivå.</p>
+            </article>
+            <article class="case-step">
+              <h3>02 · Förklara tillsammans</h3>
+              <p>AI går igenom uppgiften steg för steg. Om läxan handlar om bråk kan du till exempel visa hur en halv och två fjärdedelar blir lika mycket genom att dela ett papper.</p>
+            </article>
+            <article class="case-step">
+              <h3>03 · Planera veckan</h3>
+              <p>Samla läxorna i en veckoplanering, välj när ni ska jobba med dem och dela planen med en annan förälder.</p>
+            </article>
+          </div>
+          <p class="case-intro">Jag fick också berätta om Föräldrahjälpen i P4 Kronoberg.</p>
+          <div class="case-actions"><a class="btn btn-primary" href="https://foraldrahjalpen.se/">Besök Föräldrahjälpen ↗</a></div>
+        </div>
+      </details>
       <details class="project-detail" id="buskalendern">
         <summary>
           <img class="project-cover" src="/buskalendern-2026.webp?v=slutrapport-20261226" width="124" height="100" loading="lazy" alt="Statistikgrafik från Buskalendern"/>
