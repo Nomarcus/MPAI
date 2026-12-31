@@ -59,7 +59,7 @@ function say(auto=false){
  message=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
  }
  note.textContent=message;note.style.opacity=1;open=true;last=active===0?-Infinity:performance.now();seen.add(active)
- if(!reduce.matches)note.animate([{opacity:.1},{opacity:1}],{duration:280})
+ if(!reduce.matches)note.animate([{opacity:.1},{opacity:1}],{duration:180})
  if(!narrow.matches)expiry=setTimeout(()=>{if(!host.matches(':focus-within,:hover'))open=false},8200)
 }
 function stop(){hidden=true;host.hidden=fly.hidden=true;back.hidden=false;root.classList.remove('mp-guide');clearTimeout(timer);cancelAnimationFrame(frameId)}
@@ -71,9 +71,8 @@ function scroll(){
  open=narrow.matches||scrollY<60
  timer=setTimeout(()=>{
  if(hidden||document.hidden||document.querySelector('.overlay.open,.chat-panel.open')||seen.has(active))return
- if(performance.now()-last<8500){timer=setTimeout(scroll,7200-(performance.now()-last));return}
  say(true)
- },1400)
+ },Math.max(650,3000-(performance.now()-last)))
 }
 function frame(t){
  if(hidden)return
@@ -88,7 +87,7 @@ function frame(t){
  const edge=w-host.offsetWidth/2-9
  const tx=small?a.left+a.width/2+drift*2:(document.querySelector('.hero-inner').getBoundingClientRect().right-100)*(1-p)+edge*p
  const ty=small?a.top+a.height/2+drift*1.6:(a.top+a.height*.5)*(1-p)+p*(135+Math.max(0,h-465)*scrollY/Math.max(1,root.scrollHeight-h))+drift*5
- const f=still||x==null?1:1-Math.exp(-dt/95)
+ const f=still||x==null?1:1-Math.exp(-dt/70)
  x??=tx;y??=ty;size??=width
  let dx=tx-x,dy=ty-y
  x+=dx*f;y+=dy*f;size+=(width-size)*f
