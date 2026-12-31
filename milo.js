@@ -27,8 +27,8 @@ host.innerHTML=`<style>
 #mp-milo .mp-options button{font:600 13px/1.3 var(--font-b);padding:3px 0;color:#155f39;text-decoration:underline;text-underline-offset:3px}
 #mp-milo .mp-options button:hover{color:#0a341e}
 @media(min-width:1340px){#mp-milo .mp-options{justify-content:center}#mp-milo{width:min(185px,calc((100vw - 1100px)/2 - 30px))}}
-@media(max-width:1339px){#mp-milo{min-height:70px}#mp-fly{position:static;width:42px}#mp-milo .mp-slot{display:grid;place-items:center}}
-@media(prefers-reduced-motion:no-preference){#mp-fly img{animation:mp-float 4s ease-in-out infinite}@keyframes mp-float{50%{transform:translateY(-3px) rotate(2deg)}}}
+@media(max-width:1339px){#mp-milo{min-height:70px}#mp-fly{position:fixed;width:42px}#mp-milo .mp-slot{display:grid;place-items:center}}
+@media(prefers-reduced-motion:no-preference){#mp-fly img{animation:mp-float 3.2s ease-in-out infinite}@keyframes mp-float{50%{transform:translateY(-4px) rotate(3deg)}}}
 
 #mp-fly[hidden],#mp-return[hidden]{display:none!important}
 #mp-milo button,#mp-fly{touch-action:manipulation}
@@ -140,10 +140,124 @@ host.addEventListener('pointerdown',down)
 fly.addEventListener('pointerdown',down)
 addEventListener('pointerup',release)
 addEventListener('pointercancel',release)
-host.addEventListener('click',hold)
+host.addEventListener('click',()=>{hold();wake()})
+
+let tails=[]
+let trip=null,outingTimer,round=0,resting=false
+const travel=document.createElement('span')
+travel.style.cssText='display:block;width:100%;transform-origin:center'
+fly.append(travel);travel.append(portrait)
+function land(){
+ for(const a of tails){a.cancel();a.effect.target.remove()}tails=[]
+ if(trip){trip.cancel();trip=null}
+ travel.style.transform=''
+ fly.style.pointerEvents=''
+}
+function schedule(wait=4200){
+ clearTimeout(outingTimer)
+ if(hidden||reduce.matches||document.hidden)return
+ outingTimer=setTimeout(outing,wait)
+}
+function wake(){
+ land();schedule(2400)
+}
+function room(w,top,bottom){
+ // Collect only visible line boxes and interactive objects, leaving the gutters free.
+ const blocks=[]
+ const add=r=>{if(r.bottom>top&&r.top<bottom&&r.right>0&&r.left<w&&r.width>0&&r.height>0)blocks.push(r)}
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+ const range=document.createRange()
+ while(walker.nextNode()){
+  const n=walker.currentNode
+  if(!n.nodeValue.trim()||n.parentElement.closest('script,style,#navWrap,#mp-milo,#mp-fly,.hero-mark'))continue
+  range.selectNodeContents(n)
+  for(const r of range.getClientRects())add(r)
+ }
+ for(const el of document.querySelectorAll('img,svg,video,iframe,canvas,a,button,summary,input,textarea,select,[role="button"]')){
+  if(!el.closest('#navWrap,#mp-fly,#mp-milo'))add(el.getBoundingClientRect())
+ }
+ // Find an open horizontal lane reached from the left margin.
+ let best=null,edge=28
+ for(let y=top+22;y<bottom-24;y+=6){
+  let limit=w-12
+  for(const r of blocks){
+   if(r.top<y+23&&r.bottom>y-23)limit=Math.min(limit,r.left-5)
+   if(r.top<y&&r.bottom>top)edge=Math.min(edge,r.left)
+  }
+  if(edge<14)break
+  const score=Math.min(limit,w*.8)+Math.min(y-top,220)*.36
+  if(limit>87&&(!best||score>best.score))best={y,limit,score,edge}
+ }
+ return best
+}
+function outing(){
+ schedule(10500)
+ if(hidden||document.hidden||reduce.matches||touched||resting||mode||trip||performance.now()<locked||fly.matches(':focus-visible'))return
+ const r=fly.getBoundingClientRect(),w=root.clientWidth,h=innerHeight
+ if(!r.width||h<490)return
+ const x=r.left+r.width/2,y=r.top+r.height/2,top=nav.getBoundingClientRect().bottom
+ let path=[]
+ const point=(a,b,s,angle,offset)=>path.push({transform:'translate3d('+(a-x)+'px,'+(b-y)+'px,0) rotate('+angle+'deg) scale('+s+')',offset,easing:'ease-in-out'})
+ point(x,y,1,0,0)
+ if(narrow.matches){
+  const lane=room(w,top,h-82)
+  const left=lane?Math.min(lane.edge/2,13):0
+  if(lane){
+   const tiny=Math.min(.46,(lane.edge-4)/r.width)
+   const far=Math.min(lane.limit-23,w*(round++%2?.46:.68))
+   point(left,top-16,tiny,-17,.105)
+   point(left,lane.y,tiny,5,.25)
+   point(far*.54,lane.y,.76,12,.37)
+   point(far,lane.y,.88,-8,.5)
+   point(far-8,lane.y-2,.85,5,.59)
+   point(left,lane.y,tiny,-11,.77)
+   point(left,top-16,tiny,4,.9)
+  }else{
+   point(x+2,y-14,.9,12,.22)
+   point(x-2,y+14,.95,-10,.6)
+  }
+ }else{
+  const box=host.getBoundingClientRect(),half=r.width*.5
+  const right=w-half-12
+  const left=Math.min(right,w/2+550+half+7)
+  const ceiling=top+half+10, floor=box.top-half-6
+  const end=Math.max(ceiling,Math.min(floor,ceiling+30+(round++%2)*54))
+  const mid=Math.max(ceiling,Math.min(floor,y-45))
+  point(right,mid,.84,13,.22)
+  point(left,end,.78,-11,.43)
+  point(right-8,Math.min(floor,end+44),.82,10,.64)
+  point(right,mid,.86,-7,.80)
+ }
+ point(x,y,1,0,1)
+ trip=travel.animate(path,{duration: path.length>5?4100:1850,iterations:1})
+ if(path.length>5){
+  tails=[1,2,3,4,5].map(i=>{
+   const dot=document.createElement('i'),d=8-i
+   dot.className='mp-glint'
+   dot.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(x-d/2)+'px;top:'+(y-d/2)+'px;opacity:'+(0.76-i*.1)
+   document.body.append(dot)
+   const a=dot.animate(path,{duration:4100,delay:i*55})
+   a.onfinish=()=>dot.remove()
+   return a
+  })
+ }
+ trip.onfinish=()=>{trip=null}
+}
+function pauseFlight(){resting=true;if(trip){trip.pause();tails.forEach(a=>a.pause())}}
+function continueFlight(){resting=false;if(trip){trip.play();tails.forEach(a=>a.play())}else schedule()}
+fly.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pauseFlight()})
+fly.addEventListener('pointerleave',continueFlight)
+fly.addEventListener('focus',wake)
+host.addEventListener('pointerdown',wake)
+document.addEventListener('visibilitychange',wake)
+reduce.addEventListener('change',wake)
+addEventListener('resize',wake)
+addEventListener('scroll',wake,{passive:true})
+document.addEventListener('toggle',wake,true)
+schedule(1900)
 
 function mount(){
- if(narrow.matches){nav.append(host);slot.append(fly);fly.removeAttribute('style')}
+ if(narrow.matches){nav.append(host);document.body.append(fly);fly.removeAttribute('style')}
  else document.body.append(fly,host)
  root.classList.toggle('mp-guide',!hidden)
  previousX=null;request()
@@ -156,9 +270,9 @@ function draw(t){
  const blocked=(!small&&h<490)||!!document.querySelector('.overlay.open,.chat-panel.open')
  if(small&&root.style.getPropertyValue('--mp-nav')!==navHeight+'px')root.style.setProperty('--mp-nav',navHeight+'px')
  if(blocked!==mode){mode=blocked;host.style.visibility=fly.style.visibility=blocked?'hidden':'visible'}
- if(blocked){clearTimeout(timer);timer=null;return}
+ if(blocked){land();clearTimeout(timer);timer=null;return}
  if(next!==pending||(!timer&&next!==active)){pending=next;settle()}
- if(small){host.style.transform='';return}
+ if(small){host.style.transform='';const b=slot.getBoundingClientRect();fly.style.transform='translate3d('+(b.left+b.width/2-21)+'px,'+(b.top+b.height/2-18.4)+'px,0)';return}
  const p=Math.min(1,Math.max(0,scrollY/225)),width=102-44*p
  const a=hero.getBoundingClientRect(),edge=w-host.offsetWidth/2-9
  const x=(document.querySelector('.hero-inner').getBoundingClientRect().right-100)*(1-p)+edge*p
@@ -173,12 +287,12 @@ function draw(t){
  }
  previousX=x;previousY=y
 }
-host.querySelector('.mp-hide').onclick=()=>{clearTimeout(timer);hidden=host.hidden=fly.hidden=true;back.hidden=false;root.classList.remove('mp-guide')}
-back.onclick=()=>{hidden=host.hidden=fly.hidden=false;back.hidden=true;active=pending=sections.reduce((k,s,i)=>s.getBoundingClientRect().top<innerHeight*.42?i:k,0);mount();ask();fly.focus({preventScroll:true})}
-fly.onclick=()=>{hold();if(currentTip)ask(branch);else if(branch)result(lines[active][1],branch);else if(active===0)tip();else result(lines[active][1],branch)}
+host.querySelector('.mp-hide').onclick=()=>{clearTimeout(timer);land();clearTimeout(outingTimer);hidden=host.hidden=fly.hidden=true;back.hidden=false;root.classList.remove('mp-guide')}
+back.onclick=()=>{hidden=host.hidden=fly.hidden=false;back.hidden=true;active=pending=sections.reduce((k,s,i)=>s.getBoundingClientRect().top<innerHeight*.42?i:k,0);mount();ask();schedule();fly.focus({preventScroll:true})}
+fly.onclick=()=>{wake();hold();if(currentTip)ask(branch);else if(branch)result(lines[active][1],branch);else if(active===0)tip();else result(lines[active][1],branch)}
 addEventListener('scroll',()=>{if(pending!==active)settle();request()},{passive:true});addEventListener('resize',request)
 narrow.addEventListener('change',mount)
-const watcher=new MutationObserver(request)
+const watcher=new MutationObserver(()=>{wake();request()})
 document.querySelectorAll('#kontaktModal,#chatPanel').forEach(el=>watcher.observe(el,{attributes:true,attributeFilter:['class']}))
 const sizes=new ResizeObserver(request)
 sizes.observe(nav);sizes.observe(host);sizes.observe(document.body)
